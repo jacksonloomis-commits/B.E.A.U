@@ -1,24 +1,19 @@
-# B.E.A.U
+# B.E.A.U.
 
-**Behavioral & Executive Assistance Utility** — a browser-based personal assistant experience.
+**Behavioral & Executive Assistance Utility** — a browser-based personal command dashboard.
 
-## Frontend preview
+## Experience
 
-The current version is a static, frontend-only prototype. Open `index.html` in a browser or enable GitHub Pages to host it.
+B.E.A.U. opens to a cinematic, responsive command-center dashboard with an animated holographic core, visual system overview, intelligence-suite indicators, and local date/time. The dashboard is intentionally display-only: it has no chat, assistant actions, task controls, or interactive mode selectors. The only account actions are the existing sign-in, account creation, profile, and sign-out flows.
 
-When hosted over HTTPS, BEAU can be installed from the **Install BEAU app** button or your browser's install menu. The installed app caches its interface for offline opening; account and AI features still need an internet connection.
+## Accounts
 
-### Included
-- Polished sign-in and create-account screens (demo only)
-- Responsive personal dashboard and sidebar navigation
-- Animated assistant orb and welcome panel
-- Quick-action cards with preview feedback
-- Live date/time greeting
-- Desktop, tablet, and mobile layouts
-- Installable progressive web app with offline app shell
+Sign-in and account creation use the existing B.E.A.U. API hosted on Railway. The browser stores the returned session token in local storage. Account endpoints and backend implementation are unchanged by the dashboard redesign.
 
-### Important
-Authentication is simulated. No credentials are stored or transmitted, and assistant actions are visual placeholders. Do not enter a real password.
+## Install as an app
 
-### Technology
-HTML, CSS, and vanilla JavaScript in a single static page. Google Fonts are loaded externally when online.
+When hosted over HTTPS, B.E.A.U. can be installed from the browser's install prompt when supported, or from the browser menu (for example, **Install app** or **Add to shelf**). The PWA uses a standalone display mode and caches only its static app shell for offline opening. Account services still require an internet connection.
+
+## Technology
+
+Static HTML, CSS, and vanilla JavaScript, with a web app manifest and service worker. Google Fonts are loaded externally when online.
