@@ -80,7 +80,7 @@
 .personal-signal-icon{width:27px;height:27px;display:grid;place-items:center;background:#173c52;color:#9be9ff;flex:none;font-size:13px}
 .personal-signal.note .personal-signal-icon{background:#173b35;color:#a1ebce}
 .personal-signal-copy{min-width:0;flex:1}.personal-signal-copy strong{display:block;color:#e2f2fc;font-size:10px;overflow-wrap:anywhere}.personal-signal-copy p{margin:5px 0;color:#8ba4b8;font-size:8px;line-height:1.5;overflow-wrap:anywhere}.personal-signal-copy small{font-size:7px;color:#7acfee;letter-spacing:.1em}
-.personal-signal-empty{padding:14px;border:1px dashed #79c9e52b;color:#7894a9;font-size:8px;letter-spacing:.1em;grid-column:1/-1}
+ .personal-signal-empty{padding:14px;border:1px dashed #79c9e52b;color:#7894a9;font-size:8px;letter-spacing:.1em;grid-column:1/-1}\n.classroom-link-status{display:flex;justify-content:space-between;gap:12px;padding:12px 13px;margin-top:10px;border:1px solid #7bc9e51c;background:#0a1927}.classroom-link-status span{font-size:7px;color:#7f9ab0;letter-spacing:.13em}.classroom-link-status strong{font-size:7px;color:#d6b978;letter-spacing:.1em}
 @media(max-width:600px){.personal-signal-list{grid-template-columns:1fr}}
 /* CINEMATIC COMMAND DECK */
 body{background:#050910}
@@ -191,6 +191,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
   <section class="telecaster-personal" aria-live="polite">
    <div class="personal-signal-head"><div><div class="panel-label">PRIVATE CHANNEL / YOUR PERSONAL SIGNALS</div><h3>Notes & reminders<span>.</span></h3></div><span id="personal-signal-count">SYNCING</span></div>
    <div class="personal-signal-list" id="telecaster-signals"><div class="news-loading">SYNCING YOUR PERSONAL SIGNALS…</div></div>
+   <div class="classroom-link-status"><span>ACADEMIC LINK / GOOGLE CLASSROOM</span><strong>CONNECTION REQUIRED</strong></div>
   </section>
   <div class="telecaster-bottom"><span>GLOBAL NEWS + PRIVATE PERSONAL SIGNALS</span><button id="refresh-news" type="button">↻ REFRESH SIGNAL</button></div>
  </article>
