@@ -68,6 +68,20 @@
 @media(max-width:600px){.telecaster,.academic-panel,.planner-panel{padding:18px}.planner-fields{grid-template-columns:1fr 1fr}.planner-fields label:nth-child(2){grid-column:1/-1}.planner-items{grid-template-columns:1fr}.news-row{grid-template-columns:65px minmax(0,1fr)}.news-time{display:none}.planner-head{align-items:flex-start}.planner-actions{align-items:flex-start;flex-direction:column}.planner-actions button{width:100%}}
 </style>
 <style>
+.command-grid{grid-template-columns:minmax(0,1fr)}
+.telecaster-personal{position:relative;z-index:1;margin-top:17px;padding:18px 0 2px;border-top:1px solid #8ccde51c}
+.personal-signal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.personal-signal-head h3{font:700 19px var(--display);letter-spacing:-.045em;margin:7px 0 0;color:#e5f5ff}
+.personal-signal-head h3 span{color:#7bdfff}
+.personal-signal-head>span{font-size:7px;letter-spacing:.13em;color:#8de5c8}
+.personal-signal-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.personal-signal{display:flex;gap:11px;align-items:flex-start;padding:13px;border:1px solid #78dfff24;background:linear-gradient(120deg,#10263a,#0b1927);min-width:0}
+.personal-signal.reminder{border-left:2px solid #7bdfff}.personal-signal.note{border-left:2px solid #8be0bf}.personal-signal.overdue{border-color:#e4a17a55;background:linear-gradient(120deg,#38251f,#111b27)}
+.personal-signal-icon{width:27px;height:27px;display:grid;place-items:center;background:#173c52;color:#9be9ff;flex:none;font-size:13px}
+.personal-signal.note .personal-signal-icon{background:#173b35;color:#a1ebce}
+.personal-signal-copy{min-width:0;flex:1}.personal-signal-copy strong{display:block;color:#e2f2fc;font-size:10px;overflow-wrap:anywhere}.personal-signal-copy p{margin:5px 0;color:#8ba4b8;font-size:8px;line-height:1.5;overflow-wrap:anywhere}.personal-signal-copy small{font-size:7px;color:#7acfee;letter-spacing:.1em}
+.personal-signal-empty{padding:14px;border:1px dashed #79c9e52b;color:#7894a9;font-size:8px;letter-spacing:.1em;grid-column:1/-1}
+@media(max-width:600px){.personal-signal-list{grid-template-columns:1fr}}
 /* CINEMATIC COMMAND DECK */
 body{background:#050910}
 body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.23;background-image:linear-gradient(#6fcfff0a 1px,transparent 1px),linear-gradient(90deg,#6fcfff0a 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(to bottom,#000,transparent 90%)}
@@ -174,16 +188,13 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
   <div class="telecaster-top"><div><div class="panel-label">B.E.A.U. / GLOBAL INTELLIGENCE NETWORK</div><h2>TELECASTER<span> LIVE</span></h2></div><div class="broadcast-state"><i class="status-dot"></i> LIVE FEED <small id="news-updated">CONNECTING</small></div></div>
   <div class="telecaster-lead"><div class="broadcast-visual"><div class="broadcast-rings"><span>◉</span></div><small>WORLD / TECH / SCIENCE</small></div><div class="telecaster-copy"><div class="panel-label">TOP SIGNAL / HEADLINES</div><div id="news-lead" class="news-lead">Establishing secure news feeds…</div><p id="news-lead-summary">B.E.A.U. is gathering current headlines from trusted public news feeds.</p><a id="news-lead-link" href="#" target="_blank" rel="noopener noreferrer" class="news-open hidden">OPEN REPORT ↗</a></div></div>
   <div class="news-list" id="news-list"><div class="news-loading">SCANNING GLOBAL CHANNELS…</div></div>
-  <div class="telecaster-bottom"><span>INDEPENDENT PUBLIC NEWS SOURCES</span><button id="refresh-news" type="button">↻ REFRESH SIGNAL</button></div>
+  <section class="telecaster-personal" aria-live="polite">
+   <div class="personal-signal-head"><div><div class="panel-label">PRIVATE CHANNEL / YOUR PERSONAL SIGNALS</div><h3>Notes & reminders<span>.</span></h3></div><span id="personal-signal-count">SYNCING</span></div>
+   <div class="personal-signal-list" id="telecaster-signals"><div class="news-loading">SYNCING YOUR PERSONAL SIGNALS…</div></div>
+  </section>
+  <div class="telecaster-bottom"><span>GLOBAL NEWS + PRIVATE PERSONAL SIGNALS</span><button id="refresh-news" type="button">↻ REFRESH SIGNAL</button></div>
  </article>
- <aside class="panel academic-panel">
-  <div class="panel-label">ACADEMIC RADAR / 02</div><h2>School status<span>.</span></h2><p class="academic-sub">Assignment tracking and grade awareness.</p>
-  <div class="connector-card"><div class="connector-icon">▤</div><div><strong>GOOGLE CLASSROOM</strong><small id="classroom-status">CONNECTION REQUIRED</small></div><span class="connector-light"></span></div>
-  <div class="connector-card"><div class="connector-icon">▥</div><div><strong>POWERSCHOOL</strong><small id="powerschool-status">DISTRICT ACCESS REQUIRED</small></div><span class="connector-light"></span></div>
-  <div class="academic-foot"><span>UPCOMING ASSIGNMENTS</span><strong>AWAITING CONNECTION</strong></div>
-  <div class="academic-foot"><span>MISSING / LATE WORK</span><strong>AWAITING CONNECTION</strong></div>
-  <p class="academic-note">Your school accounts will connect through secure authorization. B.E.A.U. will never ask you to type a school password into this dashboard.</p>
- </aside>
+
 </section>
 <section class="panel planner-panel">
  <div class="planner-head"><div><div class="panel-label">PERSONAL ORGANIZATION / 03</div><h2>Notes & reminders<span>.</span></h2><p>Keep important thoughts close. Scheduled reminders can pop up while B.E.A.U. is running.</p></div><div class="planner-count" id="planner-count">0 ACTIVE</div></div>
@@ -236,7 +247,25 @@ function formatAgo(value){const t=Date.parse(value);if(!t)return 'LATEST';const 
 async function loadTelecaster(){const list=$('news-list');list.innerHTML='<div class="news-loading">SCANNING GLOBAL CHANNELS…</div>';try{const data=await api('/telecaster/news');newsCache.splice(0,newsCache.length,...(data.items||[]));if(!newsCache.length){list.innerHTML='<div class="news-loading">NO SIGNAL — TRY REFRESHING IN A MOMENT.</div>';$('news-lead').textContent='News feed temporarily unavailable';$('news-updated').textContent='NO SIGNAL';return}const lead=newsCache[0];$('news-lead').textContent=lead.title;$('news-lead-summary').textContent=lead.summary||'Open the report for the latest details.';$('news-lead-link').href=lead.url;$('news-lead-link').classList.remove('hidden');$('news-updated').textContent='UPDATED '+new Date(data.updatedAt||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});list.innerHTML='';newsCache.slice(1,7).forEach(item=>{const row=document.createElement('div');row.className='news-row';const source=document.createElement('span');source.className='news-source';source.textContent=item.source;const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.title;const time=document.createElement('span');time.className='news-time';time.textContent=formatAgo(item.published);row.append(source,link,time);list.append(row)})}catch(error){list.innerHTML='<div class="news-loading">NEWS SIGNAL UNAVAILABLE. RETRY SHORTLY.</div>';$('news-updated').textContent='OFFLINE'}}
 $('refresh-news').onclick=loadTelecaster;
 let plannerItems=[],reminderPoll=null;
-function renderPlanner(){const root=$('planner-items');root.innerHTML='';const active=plannerItems.filter(x=>!x.is_done);$('planner-count').textContent=active.length+' ACTIVE';if(!plannerItems.length){root.innerHTML='<div class="news-loading">NO NOTES OR REMINDERS YET. ADD YOUR FIRST ONE ABOVE.</div>';return}plannerItems.forEach(item=>{const card=document.createElement('article');card.className='planner-item'+(item.is_done?' done':'');const mark=document.createElement('span');mark.className='planner-item-mark';const content=document.createElement('div');content.className='planner-item-content';const title=document.createElement('strong');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body|| (item.is_note?'Personal note':'Reminder');const meta=document.createElement('small');meta.textContent=item.is_note?'NOTE':item.remind_at?new Date(item.remind_at).toLocaleString():'REMINDER';content.append(title,body,meta);const actions=document.createElement('div');actions.className='planner-item-actions';const done=document.createElement('button');done.type='button';done.title=item.is_done?'Mark active':'Mark complete';done.textContent=item.is_done?'↶':'✓';done.onclick=()=>updatePlanner(item.id,!item.is_done);const del=document.createElement('button');del.type='button';del.title='Delete';del.textContent='×';del.onclick=()=>deletePlanner(item.id);actions.append(done,del);card.append(mark,content,actions);root.append(card)})}
+function renderTelecasterSignals(){
+ const root=$('telecaster-signals');if(!root)return;root.innerHTML='';
+ const active=plannerItems.filter(x=>!x.is_done).sort((a,b)=>{
+  const ad=a.remind_at?Date.parse(a.remind_at):Number.MAX_SAFE_INTEGER,bd=b.remind_at?Date.parse(b.remind_at):Number.MAX_SAFE_INTEGER;
+  return ad-bd;
+ });
+ $('personal-signal-count').textContent=active.length+' ACTIVE';
+ if(!active.length){const empty=document.createElement('div');empty.className='personal-signal-empty';empty.textContent='NO PERSONAL SIGNALS. SAVE A NOTE OR REMINDER BELOW TO SEND IT HERE.';root.append(empty);return}
+ active.slice(0,6).forEach(item=>{
+  const card=document.createElement('article'),icon=document.createElement('span'),copy=document.createElement('div'),title=document.createElement('strong'),body=document.createElement('p'),meta=document.createElement('small');
+  const due=item.remind_at?Date.parse(item.remind_at):null,overdue=due!==null&&due<=Date.now();
+  card.className='personal-signal '+(item.is_note?'note':'reminder')+(overdue?' overdue':'');
+  icon.className='personal-signal-icon';icon.textContent=item.is_note?'✎':overdue?'!':'◷';
+  copy.className='personal-signal-copy';title.textContent=item.title;body.textContent=item.body|| (item.is_note?'Personal note':'Scheduled reminder');
+  meta.textContent=item.is_note?'PERSONAL NOTE':overdue?'DUE NOW / OVERDUE':'REMINDER / '+new Date(item.remind_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+  copy.append(title,body,meta);card.append(icon,copy);root.append(card);
+ });
+}
+function renderPlanner(){const root=$('planner-items');root.innerHTML='';const active=plannerItems.filter(x=>!x.is_done);$('planner-count').textContent=active.length+' ACTIVE';if(!plannerItems.length){root.innerHTML='<div class="news-loading">NO NOTES OR REMINDERS YET. ADD YOUR FIRST ONE ABOVE.</div>';return}renderTelecasterSignals();plannerItems.forEach(item=>{const card=document.createElement('article');card.className='planner-item'+(item.is_done?' done':'');const mark=document.createElement('span');mark.className='planner-item-mark';const content=document.createElement('div');content.className='planner-item-content';const title=document.createElement('strong');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body|| (item.is_note?'Personal note':'Reminder');const meta=document.createElement('small');meta.textContent=item.is_note?'NOTE':item.remind_at?new Date(item.remind_at).toLocaleString():'REMINDER';content.append(title,body,meta);const actions=document.createElement('div');actions.className='planner-item-actions';const done=document.createElement('button');done.type='button';done.title=item.is_done?'Mark active':'Mark complete';done.textContent=item.is_done?'↶':'✓';done.onclick=()=>updatePlanner(item.id,!item.is_done);const del=document.createElement('button');del.type='button';del.title='Delete';del.textContent='×';del.onclick=()=>deletePlanner(item.id);actions.append(done,del);card.append(mark,content,actions);root.append(card)})}
 async function loadPlanner(){try{const data=await api('/reminders');plannerItems=data.items||[];renderPlanner();checkDueReminders()}catch(error){$('planner-items').innerHTML='<div class="news-loading">COULD NOT LOAD NOTES. '+String(error.message||'').toUpperCase()+'</div>'}}
 async function updatePlanner(id,isDone){try{const data=await api('/reminders/'+id,{method:'PATCH',body:JSON.stringify({isDone})});plannerItems=plannerItems.map(x=>x.id===id?data.item:x);renderPlanner()}catch(e){toast(e.message)}}
 async function deletePlanner(id){try{await api('/reminders/'+id,{method:'DELETE'});plannerItems=plannerItems.filter(x=>x.id!==id);renderPlanner()}catch(e){toast(e.message)}}
