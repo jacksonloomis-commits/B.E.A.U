@@ -364,7 +364,16 @@ async function updatePlanner(id,isDone){try{const data=await api('/reminders/'+i
 async function deletePlanner(id){if(!confirm('Permanently delete this note or reminder? This cannot be undone.'))return;try{await api('/reminders/'+id,{method:'DELETE'});plannerItems=plannerItems.filter(x=>x.id!==id);notifiedReminders.delete(id);localStorage.setItem('beau-notified-reminders',JSON.stringify([...notifiedReminders]));renderPlanner();toast('Note or reminder deleted.')}catch(e){toast('Could not delete it: '+e.message)}}
 $('planner-type').onchange=()=>{$('planner-when-wrap').classList.toggle('hidden',$('planner-type').value==='note');$('planner-when').required=$('planner-type').value==='reminder'};
 $('planner-form').onsubmit=async e=>{e.preventDefault();$('planner-error').textContent='';const isNote=$('planner-type').value==='note';const remindAt=$('planner-when').value?new Date($('planner-when').value).toISOString():null;try{if(!isNote&&remindAt&&Date.parse(remindAt)<=Date.now())throw new Error('Choose a future reminder time.');const data=await api('/reminders',{method:'POST',body:JSON.stringify({title:$('planner-title').value,body:$('planner-body').value,isNote,remindAt})});plannerItems.unshift(data.item);renderPlanner();$('planner-title').value='';$('planner-body').value='';$('planner-when').value='';toast(isNote?'Note saved to B.E.A.U.':'Reminder saved to B.E.A.U.');if(!isNote&&'Notification'in window&&Notification.permission==='default'){const permission=await Notification.requestPermission();$('notification-status').textContent=permission==='granted'?'POP-UP ALERTS / ENABLED':'POP-UP ALERTS / BROWSER PERMISSION OFF'}else{$('notification-status').textContent=('Notification'in window&&Notification.permission==='granted')?'POP-UP ALERTS / ENABLED':'POP-UP ALERTS / IN-DASHBOARD ONLY'}}catch(error){$('planner-error').textContent=error.message||'Could not save that item.'}};
-const notifiedReminders=new Set(JSON.parse(localStorage.getItem('beau-notified-reminders')||'[]'));
+let savedReminderIds=[];
+try{
+ const parsedReminderIds=JSON.parse(localStorage.getItem('beau-notified-reminders')||'[]');
+ if(Array.isArray(parsedReminderIds))savedReminderIds=parsedReminderIds.filter(id=>typeof id==='string'||typeof id==='number');
+ else localStorage.removeItem('beau-notified-reminders');
+}catch(error){
+ console.warn('Ignoring invalid saved reminder notification state.',error);
+ try{localStorage.removeItem('beau-notified-reminders')}catch{}
+}
+const notifiedReminders=new Set(savedReminderIds);
 function checkDueReminders(){const now=Date.now();plannerItems.forEach(item=>{if(item.is_done||item.is_note||!item.remind_at||Date.parse(item.remind_at)>now||notifiedReminders.has(item.id))return;notifiedReminders.add(item.id);localStorage.setItem('beau-notified-reminders',JSON.stringify([...notifiedReminders].slice(-200)));toast('REMINDER: '+item.title);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('B.E.A.U. Reminder',{body:item.title+(item.body?' — '+item.body:''),icon:'./icons/icon-192.png'})}catch{}}})}
 $('quick-homework').onclick=openHomework;
 $('quick-note').onclick=()=>{ $('planner-type').value='note';$('planner-type').dispatchEvent(new Event('change'));$('planner-panel')?.scrollIntoView({behavior:'smooth',block:'start'});$('planner-title').focus({preventScroll:true});toast('Ready for a new note.');};
