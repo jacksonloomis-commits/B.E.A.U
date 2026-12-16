@@ -63,7 +63,7 @@
 .planner-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
 .planner-item{display:flex;align-items:flex-start;gap:11px;padding:13px;border:1px solid #7bc9e51c;background:#0b1927;min-width:0}
 .planner-item.done{opacity:.5}.planner-item-mark{width:7px;height:7px;border:1px solid #84dcff;margin-top:4px;flex:none}.planner-item-content{min-width:0;flex:1}.planner-item strong{display:block;font-size:10px;color:#dceefa;overflow-wrap:anywhere}.planner-item p{font-size:8px;line-height:1.5;color:#829bb0;margin:5px 0}.planner-item small{font-size:7px;color:#7dcff0;letter-spacing:.1em}
-.planner-item-actions{display:flex;gap:7px;flex:none}.planner-item-actions button{border:0;background:none;color:#8bcde9;font-size:10px;cursor:pointer;padding:2px}
+.planner-item-actions{display:flex;gap:8px;flex:none;align-items:center}.planner-item-actions button{border:0;background:none;color:#8bcde9;font-size:10px;cursor:pointer;padding:5px 7px}
 @media(max-width:820px){.command-grid{grid-template-columns:1fr}.telecaster-lead{grid-template-columns:115px minmax(0,1fr)}.broadcast-visual{height:125px}}
 @media(max-width:600px){.telecaster,.academic-panel,.planner-panel{padding:18px}.planner-fields{grid-template-columns:1fr 1fr}.planner-fields label:nth-child(2){grid-column:1/-1}.planner-items{grid-template-columns:1fr}.news-row{grid-template-columns:65px minmax(0,1fr)}.news-time{display:none}.planner-head{align-items:flex-start}.planner-actions{align-items:flex-start;flex-direction:column}.planner-actions button{width:100%}}
 
@@ -96,29 +96,6 @@
 }
 
 
-/* CLASSROOM + NOTE CONTROLS */
-.classroom-link-status{align-items:center;flex-wrap:wrap}
-.classroom-status-copy{display:grid;gap:5px;min-width:180px}
-.classroom-link-status span{font-size:9px}
-.classroom-link-status strong{font-size:11px;color:#d6e9f8}
-.classroom-status-copy small{font-size:11px;line-height:1.5;color:#9bb4c8}
-.classroom-link-status button{border:1px solid #71d7ff75;background:linear-gradient(100deg,#123c58,#155c78);padding:11px 15px;color:#e5f9ff;font-size:10px;font-weight:800;letter-spacing:.08em;cursor:pointer}
-.signal-delete,.planner-delete{flex:none;align-self:center;border:1px solid #ff9d9d55!important;background:#351c27!important;color:#ffc0c4!important;padding:7px 9px!important;font-size:9px!important;font-weight:800;letter-spacing:.08em;cursor:pointer}
-.signal-delete:hover,.planner-delete:hover{background:#632635!important;border-color:#ff9d9d!important}
-.planner-item-actions button.planner-delete{padding:6px 8px!important}
-@media(max-width:600px){.classroom-link-status{align-items:flex-start;flex-direction:column}.classroom-link-status button{width:100%}.signal-delete{font-size:8px!important;padding:6px!important}}
-
-
-.classroom-work{margin-top:12px;border:1px solid #6ec9e52a;background:#081522;padding:14px}
-.classroom-courses-heading{font-size:9px;letter-spacing:.13em;color:#8edfff;margin-bottom:9px}
-.classroom-assignment{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #6ec9e51c}
-.classroom-assignment strong{display:block;font-size:12px;color:#e4f4ff;overflow-wrap:anywhere}
-.classroom-assignment small{display:block;font-size:10px;color:#91aabd;margin-top:4px}
-.classroom-due{font-size:10px;color:#a9d8ea;white-space:nowrap}
-.classroom-assignment a{font-size:9px;color:#8fe0ff;text-decoration:none;white-space:nowrap}
-.classroom-work>p{font-size:11px;line-height:1.6;color:#a6bdcf}
-.classroom-error{color:#ffb4bb}
-@media(max-width:600px){.classroom-assignment{grid-template-columns:minmax(0,1fr) auto}.classroom-assignment a{grid-column:1/-1}}
 
 </style>
 <style>
@@ -134,7 +111,7 @@
 .personal-signal-icon{width:27px;height:27px;display:grid;place-items:center;background:#173c52;color:#9be9ff;flex:none;font-size:13px}
 .personal-signal.note .personal-signal-icon{background:#173b35;color:#a1ebce}
 .personal-signal-copy{min-width:0;flex:1}.personal-signal-copy strong{display:block;color:#e2f2fc;font-size:10px;overflow-wrap:anywhere}.personal-signal-copy p{margin:5px 0;color:#8ba4b8;font-size:8px;line-height:1.5;overflow-wrap:anywhere}.personal-signal-copy small{font-size:7px;color:#7acfee;letter-spacing:.1em}
- .personal-signal-empty{padding:14px;border:1px dashed #79c9e52b;color:#7894a9;font-size:8px;letter-spacing:.1em;grid-column:1/-1}\n.classroom-link-status{display:flex;justify-content:space-between;gap:12px;padding:12px 13px;margin-top:10px;border:1px solid #7bc9e51c;background:#0a1927}.classroom-link-status span{font-size:7px;color:#7f9ab0;letter-spacing:.13em}.classroom-link-status strong{font-size:7px;color:#d6b978;letter-spacing:.1em}
+ .personal-signal-empty{padding:14px;border:1px dashed #79c9e52b;color:#7894a9;font-size:8px;letter-spacing:.1em;grid-column:1/-1}
 @media(max-width:600px){.personal-signal-list{grid-template-columns:1fr}}
 /* CINEMATIC COMMAND DECK */
 body{background:#050910}
@@ -245,7 +222,6 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
   <section class="telecaster-personal" aria-live="polite">
    <div class="personal-signal-head"><div><div class="panel-label">PRIVATE CHANNEL / YOUR PERSONAL SIGNALS</div><h3>Notes & reminders<span>.</span></h3></div><span id="personal-signal-count">SYNCING</span></div>
    <div class="personal-signal-list" id="telecaster-signals"><div class="news-loading">SYNCING YOUR PERSONAL SIGNALS…</div></div>
-   <div class="classroom-link-status"><div class="classroom-status-copy"><span>ACADEMIC LINK / GOOGLE CLASSROOM</span><strong id="classroom-status">NOT CONNECTED</strong><small id="classroom-detail">Connect to view your courses and upcoming work here.</small></div><button id="classroom-connect" type="button">CONNECT GOOGLE CLASSROOM ↗</button></div><div id="classroom-work" class="classroom-work hidden"></div>
   </section>
   <div class="telecaster-bottom"><span>GLOBAL NEWS + PRIVATE PERSONAL SIGNALS</span><button id="refresh-news" type="button">↻ REFRESH SIGNAL</button></div>
  </article>
@@ -317,33 +293,18 @@ function renderTelecasterSignals(){
   icon.className='personal-signal-icon';icon.textContent=item.is_note?'✎':overdue?'!':'◷';
   copy.className='personal-signal-copy';title.textContent=item.title;body.textContent=item.body|| (item.is_note?'Personal note':'Scheduled reminder');
   meta.textContent=item.is_note?'PERSONAL NOTE':overdue?'DUE NOW / OVERDUE':'REMINDER / '+new Date(item.remind_at).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  copy.append(title,body,meta);const del=document.createElement('button');del.type='button';del.className='signal-delete';del.textContent='DELETE';del.title='Delete this note or reminder';del.onclick=()=>deletePlanner(item.id);card.append(icon,copy,del);root.append(card);
+  copy.append(title,body,meta);const del=document.createElement('button');del.type='button';del.className='signal-delete';del.textContent='✕ DELETE';del.title='Delete this note or reminder';del.setAttribute('aria-label','Delete '+item.title);del.onclick=()=>deletePlanner(item.id);card.append(icon,copy,del);root.append(card);
  });
 }
-function renderPlanner(){const root=$('planner-items');root.innerHTML='';const active=plannerItems.filter(x=>!x.is_done);$('planner-count').textContent=active.length+' ACTIVE';renderTelecasterSignals();if(!plannerItems.length){root.innerHTML='<div class="news-loading">NO NOTES OR REMINDERS YET. ADD YOUR FIRST ONE ABOVE.</div>';return}plannerItems.forEach(item=>{const card=document.createElement('article');card.className='planner-item'+(item.is_done?' done':'');const mark=document.createElement('span');mark.className='planner-item-mark';const content=document.createElement('div');content.className='planner-item-content';const title=document.createElement('strong');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body|| (item.is_note?'Personal note':'Reminder');const meta=document.createElement('small');meta.textContent=item.is_note?'NOTE':item.remind_at?new Date(item.remind_at).toLocaleString():'REMINDER';content.append(title,body,meta);const actions=document.createElement('div');actions.className='planner-item-actions';const done=document.createElement('button');done.type='button';done.title=item.is_done?'Mark active':'Mark complete';done.textContent=item.is_done?'↶':'✓';done.onclick=()=>updatePlanner(item.id,!item.is_done);const del=document.createElement('button');del.type='button';del.className='planner-delete';del.title='Delete';del.textContent='DELETE';del.onclick=()=>deletePlanner(item.id);actions.append(done,del);card.append(mark,content,actions);root.append(card)})}
+function renderPlanner(){const root=$('planner-items');root.innerHTML='';const active=plannerItems.filter(x=>!x.is_done);$('planner-count').textContent=active.length+' ACTIVE';renderTelecasterSignals();if(!plannerItems.length){root.innerHTML='<div class="news-loading">NO NOTES OR REMINDERS YET. ADD YOUR FIRST ONE ABOVE.</div>';return}plannerItems.forEach(item=>{const card=document.createElement('article');card.className='planner-item'+(item.is_done?' done':'');const mark=document.createElement('span');mark.className='planner-item-mark';const content=document.createElement('div');content.className='planner-item-content';const title=document.createElement('strong');title.textContent=item.title;const body=document.createElement('p');body.textContent=item.body|| (item.is_note?'Personal note':'Reminder');const meta=document.createElement('small');meta.textContent=item.is_note?'NOTE':item.remind_at?new Date(item.remind_at).toLocaleString():'REMINDER';content.append(title,body,meta);const actions=document.createElement('div');actions.className='planner-item-actions';const done=document.createElement('button');done.type='button';done.title=item.is_done?'Mark active':'Mark complete';done.textContent=item.is_done?'↶':'✓';done.onclick=()=>updatePlanner(item.id,!item.is_done);const del=document.createElement('button');del.type='button';del.className='planner-delete';del.title='Delete';del.textContent='✕ DELETE';del.setAttribute('aria-label','Delete '+item.title);del.onclick=()=>deletePlanner(item.id);actions.append(done,del);card.append(mark,content,actions);root.append(card)})}
 async function loadPlanner(){try{const data=await api('/reminders');plannerItems=data.items||[];renderPlanner();checkDueReminders()}catch(error){$('planner-items').innerHTML='<div class="news-loading">COULD NOT LOAD NOTES. '+String(error.message||'').toUpperCase()+'</div>'}}
 async function updatePlanner(id,isDone){try{const data=await api('/reminders/'+id,{method:'PATCH',body:JSON.stringify({isDone})});plannerItems=plannerItems.map(x=>x.id===id?data.item:x);renderPlanner()}catch(e){toast(e.message)}}
-async function deletePlanner(id){if(!confirm('Delete this note or reminder? This cannot be undone.'))return;try{await api('/reminders/'+id,{method:'DELETE'});plannerItems=plannerItems.filter(x=>x.id!==id);renderPlanner()}catch(e){toast(e.message)}}
+async function deletePlanner(id){if(!confirm('Permanently delete this note or reminder? This cannot be undone.'))return;try{await api('/reminders/'+id,{method:'DELETE'});plannerItems=plannerItems.filter(x=>x.id!==id);notifiedReminders.delete(id);localStorage.setItem('beau-notified-reminders',JSON.stringify([...notifiedReminders]));renderPlanner();toast('Note or reminder deleted.')}catch(e){toast('Could not delete it: '+e.message)}}
 $('planner-type').onchange=()=>{$('planner-when-wrap').classList.toggle('hidden',$('planner-type').value==='note');$('planner-when').required=$('planner-type').value==='reminder'};
 $('planner-form').onsubmit=async e=>{e.preventDefault();$('planner-error').textContent='';const isNote=$('planner-type').value==='note';const remindAt=$('planner-when').value?new Date($('planner-when').value).toISOString():null;try{if(!isNote&&remindAt&&Date.parse(remindAt)<=Date.now())throw new Error('Choose a future reminder time.');const data=await api('/reminders',{method:'POST',body:JSON.stringify({title:$('planner-title').value,body:$('planner-body').value,isNote,remindAt})});plannerItems.unshift(data.item);renderPlanner();$('planner-title').value='';$('planner-body').value='';$('planner-when').value='';toast(isNote?'Note saved to B.E.A.U.':'Reminder saved to B.E.A.U.');if(!isNote&&'Notification'in window&&Notification.permission==='default'){const permission=await Notification.requestPermission();$('notification-status').textContent=permission==='granted'?'POP-UP ALERTS / ENABLED':'POP-UP ALERTS / BROWSER PERMISSION OFF'}else{$('notification-status').textContent=('Notification'in window&&Notification.permission==='granted')?'POP-UP ALERTS / ENABLED':'POP-UP ALERTS / IN-DASHBOARD ONLY'}}catch(error){$('planner-error').textContent=error.message||'Could not save that item.'}};
 const notifiedReminders=new Set(JSON.parse(localStorage.getItem('beau-notified-reminders')||'[]'));
 function checkDueReminders(){const now=Date.now();plannerItems.forEach(item=>{if(item.is_done||item.is_note||!item.remind_at||Date.parse(item.remind_at)>now||notifiedReminders.has(item.id))return;notifiedReminders.add(item.id);localStorage.setItem('beau-notified-reminders',JSON.stringify([...notifiedReminders].slice(-200)));toast('REMINDER: '+item.title);if('Notification'in window&&Notification.permission==='granted'){try{new Notification('B.E.A.U. Reminder',{body:item.title+(item.body?' — '+item.body:''),icon:'./icons/icon-192.png'})}catch{}}})}
 let newsRefresh=null;
-async function loadClassroomCourses(){
- const root=$('classroom-work');root.classList.remove('hidden');root.innerHTML='<div class="news-loading">SYNCING CLASSROOM COURSES…</div>';
- try{const data=await api('/classroom/courses');root.innerHTML='';const courses=data.courses||[],assignments=(data.assignments||[]).filter(x=>x.state==='PUBLISHED');const heading=document.createElement('div');heading.className='classroom-courses-heading';heading.textContent=courses.length+' ACTIVE COURSES / '+assignments.length+' ASSIGNMENTS';root.append(heading);
-  if(!courses.length){const empty=document.createElement('p');empty.textContent='No active courses were returned by Google Classroom.';root.append(empty)}
-  assignments.sort((a,b)=>{const ad=a.dueDate?Date.UTC(a.dueDate.year,a.dueDate.month-1,a.dueDate.day):Number.MAX_SAFE_INTEGER,bd=b.dueDate?Date.UTC(b.dueDate.year,b.dueDate.month-1,b.dueDate.day):Number.MAX_SAFE_INTEGER;return ad-bd});
-  assignments.slice(0,8).forEach(item=>{const row=document.createElement('div');row.className='classroom-assignment';const info=document.createElement('div'),name=document.createElement('strong'),course=document.createElement('small');name.textContent=item.title||'Untitled assignment';course.textContent=item.courseName;info.append(name,course);const due=document.createElement('span');due.className='classroom-due';due.textContent=item.dueDate?new Date(Date.UTC(item.dueDate.year,item.dueDate.month-1,item.dueDate.day)).toLocaleDateString([], {month:'short',day:'numeric',year:'numeric'}):'NO DUE DATE';if(item.alternateLink){const link=document.createElement('a');link.href=item.alternateLink;link.target='_blank';link.rel='noopener noreferrer';link.textContent='OPEN ↗';row.append(info,due,link)}else row.append(info,due);root.append(row)});
-  if(!assignments.length){const empty=document.createElement('p');empty.textContent='No published assignments found.';root.append(empty)}
- }catch(e){root.innerHTML='<p class="classroom-error">'+String(e.message||'Could not load Classroom work.')+'</p>'}
-}
-async function loadClassroomStatus(){
- try{const data=await api('/classroom/status');$('classroom-status').textContent=data.connected?'CONNECTED':data.configured?'NOT CONNECTED':'SETUP REQUIRED';$('classroom-detail').textContent=data.connected?'Google Classroom is linked. Courses and assignments are loading below.':data.configured?'Authorize your Google account to sync courses and assignments.':'Google OAuth credentials still need to be added to the BEAU API.';$('classroom-connect').textContent=data.connected?'RECONNECT GOOGLE CLASSROOM ↗':'CONNECT GOOGLE CLASSROOM ↗';if(data.connected)loadClassroomCourses();else $('classroom-work').classList.add('hidden')}
- catch(e){$('classroom-status').textContent='SETUP REQUIRED';$('classroom-detail').textContent=e.message||'Google Classroom setup is not finished yet.'}
-}
-$('classroom-connect').onclick=async()=>{const btn=$('classroom-connect');btn.disabled=true;btn.textContent='CONNECTING…';try{const data=await api('/classroom/connect',{method:'POST'});if(data.url){window.location.href=data.url}else if(data.connected){toast('Google Classroom is already connected.')}else{toast(data.error||'Google Classroom setup is not complete yet.')}}catch(e){toast(e.message)}finally{btn.disabled=false;btn.textContent='CONNECT GOOGLE CLASSROOM ↗'}};
-
 function startCommandCenter(){loadTelecaster();loadPlanner();if(reminderPoll)clearInterval(reminderPoll);reminderPoll=setInterval(checkDueReminders,20000);if(newsRefresh)clearInterval(newsRefresh);newsRefresh=setInterval(loadTelecaster,15*60*1000)}
 const homeworkFile=$('homework-file'),homeworkModal=$('homework-modal'),homeworkPreview=$('homework-preview'),homeworkAnalyze=$('analyze-homework');
 let homeworkImage='',homeworkObjectUrl='';
