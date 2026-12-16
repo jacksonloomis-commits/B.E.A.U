@@ -98,6 +98,35 @@
 
 
 
+
+/* LIVE VISION */
+.vision-modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:18px;background:#02060be8;backdrop-filter:blur(14px)}
+.vision-modal.hidden{display:none!important}
+.vision-dialog{width:min(920px,100%);max-height:94vh;overflow:auto;border:1px solid #70dfff66;border-radius:8px;background:linear-gradient(145deg,#102438,#07121f 78%);box-shadow:0 30px 110px #000d;padding:clamp(17px,3vw,29px);position:relative}
+.vision-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;position:sticky;top:calc(-1 * clamp(17px,3vw,29px));z-index:3;margin:calc(-1 * clamp(17px,3vw,29px)) calc(-1 * clamp(17px,3vw,29px)) 18px;padding:clamp(17px,3vw,29px);background:#102438f5;border-bottom:1px solid #8bdfff18}
+.vision-head h2{font:700 clamp(24px,4vw,34px)/1.1 var(--display);letter-spacing:-.06em;margin:9px 0 7px}
+.vision-head p{font-size:11px;line-height:1.65;color:#91a9bd;margin:0;max-width:610px}
+.vision-stage{position:relative;min-height:220px;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;border:1px solid #76d9ff35;background:radial-gradient(ellipse at center,#17436155,transparent 60%),#050d17}
+.vision-stage video{display:block;width:100%;height:100%;max-height:54vh;object-fit:contain;background:#02070d}
+.vision-placeholder{padding:25px;text-align:center;color:#86a8c0;font-size:11px;line-height:1.8}
+.vision-placeholder strong{display:block;color:#d8f4ff;font:700 16px var(--display);margin-bottom:7px}
+.vision-status{display:flex;align-items:center;gap:9px;margin:13px 0;color:#91aabd;font-size:9px;letter-spacing:.1em}
+.vision-status i{width:7px;height:7px;border-radius:50%;background:#d8ae6b;box-shadow:0 0 9px #d8ae6b55}
+.vision-status.live i{background:#78e0c0;box-shadow:0 0 10px #78e0c0}
+.vision-controls{display:flex;flex-wrap:wrap;gap:9px;margin:13px 0}
+.vision-controls button{padding:12px 15px;border:1px solid #78dfff55;background:#12344a;color:#d9f5ff;font-size:9px;font-weight:700;letter-spacing:.1em;cursor:pointer}
+.vision-controls button.primary-vision{background:linear-gradient(100deg,#17618b,#287daf);border-color:#91eaff88}
+.vision-controls button:disabled{opacity:.5;cursor:wait}
+.vision-auto{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #7bc9e528;background:#0a1927;color:#cce7f5;font-size:10px;line-height:1.5}
+.vision-auto input{accent-color:#63d4f6;width:17px;height:17px}
+.vision-auto small{display:block;color:#7793a8;font-size:9px}
+.vision-question{display:block;margin:18px 0 8px;color:#a9c5d9;font-size:9px;font-weight:700;letter-spacing:.13em}
+.vision-prompt{width:100%;min-height:72px;resize:vertical;padding:12px;border:1px solid #80cfff35;background:#07131f;color:#e7f6ff;outline:0;font:12px/1.6 var(--body)}
+.vision-result{margin-top:16px;padding:16px;border:1px solid #70d7ff30;background:#07131e;color:#d8eaf7;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.vision-result-title{color:#8ce5ff;font-size:9px;font-weight:700;letter-spacing:.16em;margin-bottom:8px}
+.vision-disclaimer{margin:13px 0 0;color:#718ca2;font-size:9px;line-height:1.65}
+@media(max-width:560px){.vision-modal{padding:7px}.vision-dialog{max-height:97vh;padding:14px}.vision-head{top:-14px;margin:-14px -14px 14px;padding:14px}.vision-stage{min-height:190px}.vision-controls button{flex:1}.vision-auto{align-items:flex-start}}
+
 </style>
 <style>
 .command-grid{grid-template-columns:minmax(0,1fr)}
@@ -230,6 +259,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
   <button type="button" id="quick-note"><span>✎</span><b>NEW NOTE</b><i>↗</i></button>
   <button type="button" id="quick-reminder"><span>◷</span><b>NEW REMINDER</b><i>↗</i></button>
   <button type="button" id="quick-news"><span>◉</span><b>REFRESH NEWS</b><i>↻</i></button>
+  <button type="button" id="quick-vision"><span>▣</span><b>LIVE VISION</b><i>◉</i></button>
  </div>
 </article>
 </div></section>
@@ -268,6 +298,19 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
   <div class="homework-actions"><button class="homework-analyze" id="analyze-homework" type="button" disabled>ANALYZE SCREENSHOT&nbsp; ↗</button><button class="homework-reset" id="reset-homework" type="button">CLEAR</button></div>
   <p class="homework-error" id="homework-error" role="alert"></p>
   <div class="homework-result hidden" id="homework-result"><div class="homework-result-title">B.E.A.U. / ANALYSIS</div><div id="homework-answer"></div></div>
+ </div>
+</section>
+<section class="vision-modal hidden" id="vision-modal">
+ <div class="vision-dialog" role="dialog" aria-modal="true" aria-labelledby="vision-title">
+  <div class="vision-head"><div><div class="eyebrow"><i></i>VISUAL INTELLIGENCE / 002</div><h2 id="vision-title">B.E.A.U. Live Vision.</h2><p>Share a screen, window, or tab through Chrome. B.E.A.U. can inspect the live view when you ask, or scan it periodically while monitoring is enabled.</p></div><button class="homework-close" id="close-vision" type="button" aria-label="Close Live Vision">×</button></div>
+  <div class="vision-stage"><video id="vision-video" autoplay muted playsinline></video><div class="vision-placeholder" id="vision-placeholder"><strong>NO VISUAL FEED</strong>Start sharing to give B.E.A.U. a live view of your screen.</div></div>
+  <div class="vision-status" id="vision-status"><i></i><span id="vision-status-text">NOT SHARING / WAITING FOR PERMISSION</span></div>
+  <div class="vision-controls"><button class="primary-vision" id="start-vision" type="button">SHARE SCREEN ↗</button><button id="stop-vision" type="button" disabled>STOP SHARING ■</button><button id="analyze-vision" type="button" disabled>ANALYZE NOW ◉</button></div>
+  <label class="vision-auto"><input id="vision-auto" type="checkbox" disabled><span><strong>CONTINUOUS MONITORING</strong><small>Analyze a fresh frame every 12 seconds. Each frame is sent to B.E.A.U. for analysis while this is enabled.</small></span></label>
+  <label class="vision-question" for="vision-question">ASK ABOUT WHAT'S ON YOUR SCREEN</label>
+  <textarea class="vision-prompt" id="vision-question" placeholder="e.g. Explain this question, find the error, or tell me what to click next..."></textarea>
+  <div class="vision-result hidden" id="vision-result" aria-live="polite"><div class="vision-result-title">B.E.A.U. / LIVE ANALYSIS</div><div id="vision-answer"></div></div>
+  <p class="vision-disclaimer">Privacy: Chrome asks you to choose what to share. B.E.A.U. only receives a frame when you press ANALYZE NOW or enable continuous monitoring. Frames are processed for the response and are not saved in your B.E.A.U. notes or database. Stop sharing or close this panel to end the session.</p>
  </div>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -362,6 +405,76 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!homeworkModal.clas
 $('homework-upload').onclick=()=>homeworkFile.click();$('homework-upload').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();homeworkFile.click()}};
 homeworkFile.onchange=()=>{const file=homeworkFile.files?.[0];if(!file)return; if(!['image/png','image/jpeg','image/webp'].includes(file.type)){ $('homework-error').textContent='Please choose a PNG, JPG, or WEBP image.';homeworkFile.value='';return;}if(file.size>5*1024*1024){$('homework-error').textContent='That image is over 5 MB. Please use a smaller screenshot.';homeworkFile.value='';return;}const reader=new FileReader();reader.onload=()=>{homeworkImage=String(reader.result||'');if(homeworkObjectUrl)URL.revokeObjectURL(homeworkObjectUrl);homeworkObjectUrl=URL.createObjectURL(file);homeworkPreview.src=homeworkObjectUrl;homeworkPreview.style.display='block';$('homework-file-label').textContent=file.name;homeworkAnalyze.disabled=false;$('homework-error').textContent='';$('homework-result').classList.add('hidden')};reader.onerror=()=>{$('homework-error').textContent='Could not read that file. Try another screenshot.'};reader.readAsDataURL(file)};
 homeworkAnalyze.onclick=async()=>{if(!homeworkImage)return;homeworkAnalyze.disabled=true;homeworkAnalyze.textContent='READING YOUR SCREENSHOT…';$('homework-error').textContent='';$('homework-result').classList.add('hidden');try{const data=await api('/homework/analyze',{method:'POST',body:JSON.stringify({image:homeworkImage,question:$('homework-question').value})});$('homework-answer').textContent=data.reply||'No response was returned.';$('homework-result').classList.remove('hidden')}catch(error){$('homework-error').textContent=error.message||'Could not analyze that screenshot.'}finally{homeworkAnalyze.disabled=!homeworkImage;homeworkAnalyze.textContent='ANALYZE AGAIN　↗'}};
+
+/* LIVE VISION / SCREEN SHARE */
+const visionModal=$('vision-modal'),visionVideo=$('vision-video');
+let visionStream=null,visionTimer=null,visionBusy=false,visionLastSummary='';
+function openVision(){visionModal.classList.remove('hidden');document.body.style.overflow='hidden';$('close-vision').focus()}
+function stopVisionShare(showStatus=true){
+ if(visionTimer){clearInterval(visionTimer);visionTimer=null}
+ $('vision-auto').checked=false;$('vision-auto').disabled=true;
+ if(visionStream){visionStream.getTracks().forEach(track=>{try{track.stop()}catch{}});visionStream=null}
+ visionVideo.srcObject=null;$('vision-placeholder').classList.remove('hidden');
+ $('start-vision').disabled=false;$('start-vision').textContent='SHARE SCREEN ↗';
+ $('stop-vision').disabled=true;$('analyze-vision').disabled=true;
+ $('vision-status').classList.remove('live');
+ if(showStatus)$('vision-status-text').textContent='NOT SHARING / SESSION ENDED';
+}
+function closeVision(){stopVisionShare();visionModal.classList.add('hidden');document.body.style.overflow='';$('quick-vision')?.focus()}
+async function startVisionShare(){
+ if(!navigator.mediaDevices?.getDisplayMedia){$('vision-status-text').textContent='SCREEN SHARING IS NOT SUPPORTED IN THIS BROWSER CONTEXT';toast('Use the latest Chrome browser over HTTPS to share your screen.');return}
+ $('start-vision').disabled=true;$('start-vision').textContent='REQUESTING PERMISSION…';
+ try{
+  const stream=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:10,max:15}},audio:false});
+  visionStream=stream;visionVideo.srcObject=stream;await visionVideo.play();
+  $('vision-placeholder').classList.add('hidden');$('vision-status').classList.add('live');
+  $('vision-status-text').textContent='LIVE SCREEN FEED / ONLY SHARED TO THIS SESSION';
+  $('start-vision').textContent='SCREEN SHARED ✓';$('stop-vision').disabled=false;$('analyze-vision').disabled=false;$('vision-auto').disabled=false;
+  stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(visionStream===stream){stopVisionShare();$('vision-status-text').textContent='SCREEN SHARE ENDED IN CHROME';}});
+ }catch(error){
+  $('start-vision').disabled=false;$('start-vision').textContent='SHARE SCREEN ↗';
+  $('vision-status-text').textContent=error.name==='NotAllowedError'?'SCREEN SHARE CANCELLED OR BLOCKED':'COULD NOT START SCREEN SHARING';
+  if(error.name!=='NotAllowedError')toast(error.message||'Could not start screen sharing.');
+ }
+}
+function captureVisionFrame(){
+ if(!visionStream||!visionVideo.videoWidth||!visionVideo.videoHeight)throw new Error('The shared screen is not ready yet.');
+ const scale=Math.min(1,1280/visionVideo.videoWidth),canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(visionVideo.videoWidth*scale));canvas.height=Math.max(1,Math.round(visionVideo.videoHeight*scale));
+ const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(visionVideo,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL('image/jpeg',0.76);
+}
+async function analyzeVision(automatic=false){
+ if(!visionStream||visionBusy)return;
+ visionBusy=true;const button=$('analyze-vision');
+ if(!automatic){button.disabled=true;button.textContent='ANALYZING…'}
+ $('vision-status-text').textContent=automatic?'CONTINUOUS SCAN / ANALYZING FRAME…':'ANALYZING CURRENT SCREEN…';
+ try{
+  const image=captureVisionFrame(),question=$('vision-question').value.trim();
+  const prompt=question||(automatic?'Monitor this screen. Briefly summarize what is visible and flag anything that may need attention.'+ (visionLastSummary?' Previous scan summary: '+visionLastSummary.slice(0,1200)+'. Compare with the current frame and call out meaningful changes if any.':''):'Describe what is visible on my screen and point out anything that needs attention.');
+  const data=await api('/vision/analyze',{method:'POST',body:JSON.stringify({image,question:prompt})});
+  visionLastSummary=data.reply||'';$('vision-answer').textContent=data.reply||'No analysis returned.';$('vision-result').classList.remove('hidden');
+  $('vision-status-text').textContent=(automatic?'AUTO SCAN COMPLETE / ':'ANALYSIS COMPLETE / ')+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+ }catch(error){
+  $('vision-status-text').textContent='ANALYSIS FAILED / '+(error.message||'TRY AGAIN').toUpperCase();
+  if(!automatic)toast(error.message||'Could not analyze the shared screen.');
+ }finally{
+  visionBusy=false;button.disabled=!visionStream;button.textContent='ANALYZE NOW ◉';
+ }
+}
+$('quick-vision').onclick=openVision;$('close-vision').onclick=closeVision;
+$('start-vision').onclick=startVisionShare;$('stop-vision').onclick=()=>{stopVisionShare();toast('Screen sharing stopped.')};
+$('analyze-vision').onclick=()=>analyzeVision(false);
+$('vision-auto').onchange=()=>{
+ if(!$('vision-auto').checked){if(visionTimer){clearInterval(visionTimer);visionTimer=null}$('vision-status-text').textContent='CONTINUOUS MONITORING PAUSED';return}
+ if(!visionStream){$('vision-auto').checked=false;return}
+ if(visionTimer)clearInterval(visionTimer);
+ $('vision-status-text').textContent='CONTINUOUS MONITORING / EVERY 12 SECONDS';
+ analyzeVision(true);visionTimer=setInterval(()=>analyzeVision(true),12000);
+};
+visionModal.addEventListener('click',e=>{if(e.target===visionModal)closeVision()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!visionModal.classList.contains('hidden')){e.preventDefault();closeVision()}});
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Service worker registration failed.',error));
 async function restoreSession(){if(!cloudToken)return;try{const data=await api('/auth/me');setUser(data.user);showWorkspace()}catch{localStorage.removeItem('beau-cloud-token');cloudToken='';showAuth()}}
 restoreSession();
