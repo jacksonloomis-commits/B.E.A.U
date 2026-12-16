@@ -125,6 +125,8 @@
 .vision-result{margin-top:16px;padding:16px;border:1px solid #70d7ff30;background:#07131e;color:#d8eaf7;font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .vision-result-title{color:#8ce5ff;font-size:9px;font-weight:700;letter-spacing:.16em;margin-bottom:8px}
 .vision-disclaimer{margin:13px 0 0;color:#718ca2;font-size:9px;line-height:1.65}
+.vision-controls button.mini-launch{background:linear-gradient(100deg,#123e56,#174f6d);border-color:#8ce5ff88}
+
 @media(max-width:560px){.vision-modal{padding:7px}.vision-dialog{max-height:97vh;padding:14px}.vision-head{top:-14px;margin:-14px -14px 14px;padding:14px}.vision-stage{min-height:190px}.vision-controls button{flex:1}.vision-auto{align-items:flex-start}}
 
 </style>
@@ -305,7 +307,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
   <div class="vision-head"><div><div class="eyebrow"><i></i>VISUAL INTELLIGENCE / 002</div><h2 id="vision-title">B.E.A.U. Live Vision.</h2><p>Share a screen, window, or tab through Chrome. B.E.A.U. can inspect the live view when you ask, or scan it periodically while monitoring is enabled.</p></div><button class="homework-close" id="close-vision" type="button" aria-label="Close Live Vision">×</button></div>
   <div class="vision-stage"><video id="vision-video" autoplay muted playsinline></video><div class="vision-placeholder" id="vision-placeholder"><strong>NO VISUAL FEED</strong>Start sharing to give B.E.A.U. a live view of your screen.</div></div>
   <div class="vision-status" id="vision-status"><i></i><span id="vision-status-text">NOT SHARING / WAITING FOR PERMISSION</span></div>
-  <div class="vision-controls"><button class="primary-vision" id="start-vision" type="button">SHARE SCREEN ↗</button><button id="stop-vision" type="button" disabled>STOP SHARING ■</button><button id="analyze-vision" type="button" disabled>ANALYZE NOW ◉</button></div>
+  <div class="vision-controls"><button class="primary-vision" id="start-vision" type="button">SHARE SCREEN ↗</button><button id="stop-vision" type="button" disabled>STOP SHARING ■</button><button id="analyze-vision" type="button" disabled>ANALYZE NOW ◉</button><button id="open-mini-jarvis" class="mini-launch" type="button">POP OUT MINI JARVIS ↗</button></div>
   <label class="vision-auto"><input id="vision-auto" type="checkbox" disabled><span><strong>CONTINUOUS MONITORING</strong><small>Analyze a fresh frame every 12 seconds. Each frame is sent to B.E.A.U. for analysis while this is enabled.</small></span></label>
   <label class="vision-question" for="vision-question">ASK ABOUT WHAT'S ON YOUR SCREEN</label>
   <textarea class="vision-prompt" id="vision-question" placeholder="e.g. Explain this question, find the error, or tell me what to click next..."></textarea>
@@ -453,25 +455,58 @@ function captureVisionFrame(){
  const ctx=canvas.getContext('2d',{alpha:false});ctx.drawImage(visionVideo,0,0,canvas.width,canvas.height);
  return canvas.toDataURL('image/jpeg',0.76);
 }
-async function analyzeVision(automatic=false){
+async function analyzeVision(automatic=false,overrideQuestion=""){
  if(!visionStream||visionBusy)return;
  visionBusy=true;const button=$('analyze-vision');
  if(!automatic){button.disabled=true;button.textContent='ANALYZING…'}
  $('vision-status-text').textContent=automatic?'CONTINUOUS SCAN / ANALYZING FRAME…':'ANALYZING CURRENT SCREEN…';
  try{
-  const image=captureVisionFrame(),question=$('vision-question').value.trim();
+  const image=captureVisionFrame(),question=String(overrideQuestion||$('vision-question').value).trim();
   const prompt=question||(automatic?'Monitor this screen. Briefly summarize what is visible and flag anything that may need attention.'+ (visionLastSummary?' Previous scan summary: '+visionLastSummary.slice(0,1200)+'. Compare with the current frame and call out meaningful changes if any.':''):'Describe what is visible on my screen and point out anything that needs attention.');
   const data=await api('/vision/analyze',{method:'POST',body:JSON.stringify({image,question:prompt})});
-  visionLastSummary=data.reply||'';$('vision-answer').textContent=data.reply||'No analysis returned.';$('vision-result').classList.remove('hidden');
+  visionLastSummary=data.reply||'';$('vision-answer').textContent=data.reply||'No analysis returned.';$('vision-result').classList.remove('hidden');if(miniPipWindow&&!miniPipWindow.closed){const out=miniPipWindow.document.getElementById('mini-answer');if(out)out.textContent=data.reply||'No analysis returned.';const status=miniPipWindow.document.getElementById('mini-status');if(status)status.textContent='ANALYSIS UPDATED / '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}
   $('vision-status-text').textContent=(automatic?'AUTO SCAN COMPLETE / ':'ANALYSIS COMPLETE / ')+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
  }catch(error){
-  $('vision-status-text').textContent='ANALYSIS FAILED / '+(error.message||'TRY AGAIN').toUpperCase();
+  $('vision-status-text').textContent='ANALYSIS FAILED / '+(error.message||'TRY AGAIN').toUpperCase();if(miniPipWindow&&!miniPipWindow.closed){const status=miniPipWindow.document.getElementById('mini-status');if(status)status.textContent='ANALYSIS FAILED';const out=miniPipWindow.document.getElementById('mini-answer');if(out)out.textContent=error.message||'Analysis failed.';}
   if(!automatic)toast(error.message||'Could not analyze the shared screen.');
  }finally{
   visionBusy=false;button.disabled=!visionStream;button.textContent='ANALYZE NOW ◉';
  }
 }
-$('quick-vision').onclick=openVision;$('close-vision').onclick=closeVision;
+
+let miniPipWindow=null;
+async function openMiniJarvis(){
+ if(!('documentPictureInPicture' in window)){toast('Mini Jarvis needs a newer desktop Chrome browser with Document Picture-in-Picture support.');return}
+ if(miniPipWindow&&!miniPipWindow.closed){miniPipWindow.focus();return}
+ try{
+  const pip=await window.documentPictureInPicture.requestWindow({width:440,height:680});
+  miniPipWindow=pip;
+  const doc=pip.document;
+  doc.documentElement.style.cssText='height:100%;background:#050d17;color:#e8f7ff';
+  doc.head.innerHTML='<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>B.E.A.U. / Mini Jarvis</title><style>*{box-sizing:border-box}body{margin:0;padding:13px;background:radial-gradient(ellipse at 50% 0%,#15364d,#07121f 55%,#040a12);color:#e8f7ff;font:13px/1.55 Arial,sans-serif}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.brand{font-weight:800;letter-spacing:.18em;color:#9cecff;font-size:11px}.live{font-size:9px;letter-spacing:.13em;color:#81e7c5}.preview{position:relative;width:100%;aspect-ratio:16/9;min-height:130px;background:#02070d;border:1px solid #65d8ff55;overflow:hidden;border-radius:5px}#mini-video{width:100%;height:100%;object-fit:contain;display:block;background:#02070d}.status{font-size:9px;letter-spacing:.12em;color:#8daec4;margin:10px 1px}.section{font-size:9px;letter-spacing:.16em;color:#8ce5ff;font-weight:800;margin:14px 0 7px}.answer{min-height:130px;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#07131f;border:1px solid #70d7ff30;color:#dcecf8;border-radius:4px;font-size:12px;line-height:1.65}.empty{color:#7996ab}textarea{width:100%;min-height:72px;resize:vertical;background:#07131f;color:#effaff;border:1px solid #80cfff55;border-radius:4px;padding:10px;font:12px/1.5 Arial,sans-serif;outline:none}button{width:100%;margin-top:8px;padding:12px;border:1px solid #91eaff88;border-radius:3px;background:linear-gradient(100deg,#17618b,#287daf);color:#fff;font-weight:800;font-size:10px;letter-spacing:.12em;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.foot{font-size:9px;color:#728da2;margin:10px 1px 0;line-height:1.5}</style>';
+  doc.body.innerHTML='<div class="top"><div class="brand">B.E.A.U. / MINI JARVIS</div><div class="live">● VISUAL LINK</div></div><div class="preview" id="mini-preview"></div><div class="status" id="mini-status">WAITING FOR SCREEN SHARE</div><div class="section">LIVE ANALYSIS</div><div class="answer empty" id="mini-answer">Share your screen in the main B.E.A.U. window, then analyze it. Your latest analysis will appear here.</div><div class="section">ASK A FOLLOW-UP</div><textarea id="mini-question" placeholder="Ask about what you are viewing…"></textarea><button id="mini-ask" type="button">ASK B.E.A.U. ↗</button><p class="foot">Keep the original B.E.A.U. tab open. Screen sharing stays under your control; stop it from the main window at any time.</p>';
+  const preview=doc.getElementById('mini-preview');
+  preview.appendChild(visionVideo);
+  visionVideo.style.cssText='position:static;width:100%;height:100%;max-height:none;object-fit:contain;display:block';
+  const status=doc.getElementById('mini-status');
+  status.textContent=visionStream?'LIVE SCREEN FEED / READY':'WAITING FOR SCREEN SHARE';
+  doc.getElementById('mini-answer').textContent=visionLastSummary||'No analysis yet. Ask B.E.A.U. to inspect the shared screen.';
+  doc.getElementById('mini-ask').addEventListener('click',async()=>{
+   const field=doc.getElementById('mini-question'),button=doc.getElementById('mini-ask'),q=field.value.trim();
+   if(!q){field.focus();return}
+   if(!visionStream){doc.getElementById('mini-status').textContent='START SCREEN SHARE IN B.E.A.U. FIRST';return}
+   button.disabled=true;button.textContent='THINKING…';doc.getElementById('mini-status').textContent='SENDING QUESTION TO B.E.A.U.…';
+   try{await analyzeVision(false,q);field.value=''}finally{button.disabled=false;button.textContent='ASK B.E.A.U. ↗'}
+  });
+  pip.addEventListener('pagehide',()=>{
+   const stage=document.querySelector('.vision-stage');
+   if(stage){stage.insertBefore(visionVideo,stage.firstChild);visionVideo.style.cssText=''}
+   if(miniPipWindow===pip)miniPipWindow=null;
+  },{once:true});
+ }catch(error){miniPipWindow=null;toast(error.message||'Could not open Mini Jarvis.')}
+}
+
+$('quick-vision').onclick=openVision;$('close-vision').onclick=closeVision;$('open-mini-jarvis').onclick=openMiniJarvis;
 $('start-vision').onclick=startVisionShare;$('stop-vision').onclick=()=>{stopVisionShare();toast('Screen sharing stopped.')};
 $('analyze-vision').onclick=()=>analyzeVision(false);
 $('vision-auto').onchange=()=>{
