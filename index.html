@@ -399,7 +399,7 @@ let homeworkImage='',homeworkObjectUrl='';
 function openHomework(){$('homework-error').textContent='';homeworkModal.classList.remove('hidden');document.body.style.overflow='hidden';$('close-homework').focus()}
 function closeHomework(){homeworkModal.classList.add('hidden');document.body.style.overflow='';$('open-homework')?.focus()}
 function clearHomework(){homeworkFile.value='';homeworkImage='';if(homeworkObjectUrl)URL.revokeObjectURL(homeworkObjectUrl);homeworkObjectUrl='';homeworkPreview.removeAttribute('src');homeworkPreview.style.display='none';$('homework-file-label').textContent='Drop a screenshot here or choose a file';$('homework-error').textContent='';$('homework-result').classList.add('hidden');$('homework-answer').textContent='';homeworkAnalyze.disabled=true;homeworkAnalyze.textContent='ANALYZE SCREENSHOT　↗'}
-$('open-homework').onclick=openHomework;$('close-homework').onclick=e=>{e.preventDefault();e.stopPropagation();closeHomework()};$('reset-homework').onclick=clearHomework;
+$('close-homework').onclick=e=>{e.preventDefault();e.stopPropagation();closeHomework()};$('reset-homework').onclick=clearHomework;
 homeworkModal.addEventListener('click',e=>{if(e.target===homeworkModal)closeHomework()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!homeworkModal.classList.contains('hidden')){e.preventDefault();closeHomework()}});
 $('homework-upload').onclick=()=>homeworkFile.click();$('homework-upload').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();homeworkFile.click()}};
