@@ -502,6 +502,7 @@ async function openMiniJarvis(){
   pip.addEventListener('pagehide',()=>{
    const stage=document.querySelector('.vision-stage');
    if(stage){stage.insertBefore(visionVideo,stage.firstChild);visionVideo.style.cssText=''}
+   if(visionModal.classList.contains('hidden'))stopVisionShare();
    if(miniPipWindow===pip)miniPipWindow=null;
   },{once:true});
  }catch(error){miniPipWindow=null;toast(error.message||'Could not open Mini Jarvis.')}
