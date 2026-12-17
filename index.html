@@ -408,8 +408,8 @@ function brainFindFileCandidates(query){
 }
 async function brainApplyTextEdit(node,operation){
  if(!brainRootHandle||!node||node.isDirectory)throw new Error('Select a file in the connected folder first.');
- const permission=await brainRootHandle.requestPermission({mode:'readwrite'});
- if(permission!=='granted')throw new Error('Write access is not enabled. Press ENABLE FILE EDITING and approve Chrome’s permission prompt.');
+ const permissions=await Promise.all([brainRootHandle.requestPermission({mode:'readwrite'}),node.handle.requestPermission({mode:'readwrite'})]);
+ if(permissions.some(permission=>permission!=='granted'))throw new Error('Write access is not enabled for this file. Press ENABLE FILE EDITING and approve Chrome’s permission prompt.');
  const file=await node.handle.getFile();
  if(file.size>2*1024*1024)throw new Error('This file is over 2 MB; direct text editing is limited to smaller files.');
  let content=await file.text(),next=content;
