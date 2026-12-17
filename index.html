@@ -269,8 +269,8 @@ async function initSecondBrain(){
  }else localBrainStatus('LOADING 3D ENGINE…');
  try{
   if(!brainThree){brainThree=await import('https://esm.run/three');brainSetupScene()}
-  if(window.isSecureContext&&typeof window.showDirectoryPicker==='function'&&!brainRootHandle)localBrainStatus('3D ENGINE READY · CONNECT OR RESTORE A FOLDER');
   await brainLoadSavedFolder();
+  if(window.isSecureContext&&typeof window.showDirectoryPicker==='function'&&!brainRootHandle)localBrainStatus('3D ENGINE READY · CONNECT OR RESTORE A FOLDER');
  }catch(e){
   console.error('Second Brain 3D setup failed:',e);
   localBrainStatus('3D ENGINE FAILED · '+(e.message||String(e)));
