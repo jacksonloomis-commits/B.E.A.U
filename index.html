@@ -410,7 +410,7 @@ function brainFindFileCandidates(query){
 function brainResolveNaturalAccess(prompt){
  const stop=new Set('please can could would you me my the a an this that it in inside from for of to about file files folder folders document documents contents content read open access find locate search look show tell what whats is are on review check explain summarize summarise pull up use these those them there here again and stuff go ahead take a'.split(' '));
  const raw=String(prompt||'').toLowerCase().replace(/[“”"']/g,' ').replace(/[^a-z0-9._/ -]/g,' ');
- const tokens=[...new Set(raw.split(/[\\s/]+/).filter(t=>t.length>1&&!stop.has(t)))];
+ const tokens=[...new Set(raw.split(/[\s/]+/).filter(t=>t.length>1&&!stop.has(t)))];
  if(!tokens.length)return null;
  const scored=brainNodes.filter(n=>n.handle).map(node=>{
   const name=(node.name||'').toLowerCase(),path=(node.path||'').toLowerCase(),hay=name+' '+path;
@@ -429,12 +429,12 @@ async function brainReadAccessNode(node){
  if(node.isDirectory){
   const scoped=node.parent===null?brainNodes.filter(n=>n!==node):brainNodes.filter(n=>n!==node&&n.path.startsWith(node.path+'/'));
   const lines=scoped.slice(0,180).map(n=>(n.isDirectory?'[FOLDER] ':'[FILE] ')+n.name+' — '+n.path+' — '+brainFormatSize(n.size||0));
-  let out='ACCESSING FOLDER: '+node.path+'\\nCONTENTS ('+scoped.length+' indexed items; showing up to 180):\\n'+(lines.join('\\n')||'(This folder is empty.)');
+  let out='ACCESSING FOLDER: '+node.path+'\nCONTENTS ('+scoped.length+' indexed items; showing up to 180):\n'+(lines.join('\n')||'(This folder is empty.)');
   let included=0;
   for(const child of scoped.filter(n=>!n.isDirectory&&n.handle&&BRAIN_TEXT_EXT.test((n.name.split('.').pop()||''))).slice(0,6)){
-   try{const file=await child.handle.getFile();if(file.size>100000)continue;const body=await file.slice(0,5000).text();out+='\\n\\n--- '+child.path+' ---\\n'+body;included++}catch{}
+   try{const file=await child.handle.getFile();if(file.size>100000)continue;const body=await file.slice(0,5000).text();out+='\n\n--- '+child.path+' ---\n'+body;included++}catch{}
   }
-  if(included)out+='\\n\\nRead '+included+' text file(s). Archive and other binary files are listed by name and size.';
+  if(included)out+='\n\nRead '+included+' text file(s). Archive and other binary files are listed by name and size.';
   return out.slice(0,16000);
  }
 async function brainApplyTextEdit(node,operation){
