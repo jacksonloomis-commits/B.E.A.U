@@ -232,7 +232,7 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
 </style><script>
 
 /* SECOND BRAIN / LOCAL FILESYSTEM MAP */
-let brainRootHandle=null,brainThree=null,brainRenderer=null,brainScene=null,brainCamera=null,brainPoints=null,brainLines=null,brainRaycaster=null,brainPointer=null,brainNodes=[],brainFrame=0,brainResizeObserver=null,brainDrag=null,brainRotation={x:.15,y:0},brainZoom=1;
+let brainRootHandle=null,brainThree=null,brainRenderer=null,brainScene=null,brainCamera=null,brainPoints=null,brainLines=null,brainRaycaster=null,brainPointer=null,brainNodes=[],brainFrame=0,brainResizeObserver=null,brainDrag=null,brainRotation={x:.15,y:0},brainZoom=1,brainZoomTarget=1,brainSphereMeshes=[],brainLabels=[];
 let brainInitialized=false;
 async function initSecondBrain(){
  if(brainInitialized)return;
@@ -267,63 +267,106 @@ async function initSecondBrain(){
 function localBrainStatus(message){$('brain-count').textContent=message}
 function brainSetupScene(){
  const T=brainThree,canvas=$('brain-canvas'),stage=$('brain-stage');
- brainScene=new T.Scene();brainScene.fog=new T.FogExp2(0x071522,.025);
- brainCamera=new T.PerspectiveCamera(55,1,.1,2500);brainCamera.position.set(0,0,95);
- brainRenderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));brainRenderer.setClearColor(0x071522,0);
- brainScene.add(new T.AmbientLight(0x9bcfff,1.5));
- const light=new T.PointLight(0x56cfff,2,260);light.position.set(0,0,45);brainScene.add(light);
- brainRaycaster=new T.Raycaster();brainRaycaster.params.Points.threshold=2.2;brainPointer=new T.Vector2();
- const starPositions=[];for(let i=0;i<420;i++){starPositions.push((Math.random()-.5)*230,(Math.random()-.5)*150,(Math.random()-.5)*130)}
+ brainScene=new T.Scene();brainScene.fog=new T.FogExp2(0x071522,.012);
+ brainCamera=new T.PerspectiveCamera(52,1,.1,2500);brainCamera.position.set(0,0,100);
+ brainRenderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});brainRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.8));brainRenderer.setClearColor(0x071522,0);
+ brainScene.add(new T.AmbientLight(0xb8e5ff,1.9));
+ const light=new T.PointLight(0x56cfff,3.2,320);light.position.set(0,0,55);brainScene.add(light);
+ const rim=new T.PointLight(0x927aff,2,260);rim.position.set(-45,25,-35);brainScene.add(rim);
+ brainRaycaster=new T.Raycaster();brainRaycaster.params.Points.threshold=3;brainPointer=new T.Vector2();
+ const starPositions=[];for(let i=0;i<650;i++)starPositions.push((Math.random()-.5)*260,(Math.random()-.5)*180,(Math.random()-.5)*150);
  const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.Float32BufferAttribute(starPositions,3));
- const stars=new T.Points(starGeo,new T.PointsMaterial({color:0x4d7897,size:.35,transparent:true,opacity:.55}));brainScene.add(stars);
+ brainScene.add(new T.Points(starGeo,new T.PointsMaterial({color:0x75a9c8,size:.48,transparent:true,opacity:.65})));
+ const zoomUI=document.createElement('div');zoomUI.className='brain-zoom-controls';zoomUI.innerHTML='<button type="button" aria-label="Zoom in">＋</button><button type="button" aria-label="Zoom out">−</button><button type="button" aria-label="Reset view">RESET</button>';stage.append(zoomUI);
+ const [zin,zout,zreset]=zoomUI.querySelectorAll('button');zin.onclick=()=>brainZoomTarget=Math.min(3.8,brainZoomTarget*1.25);zout.onclick=()=>brainZoomTarget=Math.max(.55,brainZoomTarget/1.25);zreset.onclick=()=>{brainZoomTarget=1;brainRotation.x=.15};
  const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;brainCamera.aspect=w/h;brainCamera.updateProjectionMatrix();brainRenderer.setSize(w,h,false)};
  brainResizeObserver=new ResizeObserver(resize);brainResizeObserver.observe(stage);resize();
  canvas.addEventListener('pointerdown',e=>{brainDrag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!brainDrag)return;const dx=e.clientX-brainDrag.x,dy=e.clientY-brainDrag.y;if(Math.abs(dx)+Math.abs(dy)>2)brainDrag.moved=true;brainRotation.y+=dx*.006;brainRotation.x=Math.max(-1.3,Math.min(1.3,brainRotation.x+dy*.005));brainDrag.x=e.clientX;brainDrag.y=e.clientY});
+ canvas.addEventListener('pointermove',e=>{if(!brainDrag)return;const dx=e.clientX-brainDrag.x,dy=e.clientY-brainDrag.y;if(Math.abs(dx)+Math.abs(dy)>2)brainDrag.moved=true;brainRotation.y+=dx*.006;brainRotation.x=Math.max(-1.25,Math.min(1.25,brainRotation.x+dy*.005));brainDrag.x=e.clientX;brainDrag.y=e.clientY});
  canvas.addEventListener('pointerup',e=>{if(brainDrag&&!brainDrag.moved)brainSelectAt(e);brainDrag=null});
  canvas.addEventListener('pointercancel',()=>brainDrag=null);
- canvas.addEventListener('wheel',e=>{e.preventDefault();brainZoom=Math.max(.48,Math.min(2.8,brainZoom*(e.deltaY>0?1.09:.92)))},{passive:false});
- const animate=()=>{brainFrame=requestAnimationFrame(animate);if(brainPoints){brainPoints.rotation.y=brainRotation.y;brainPoints.rotation.x=brainRotation.x;brainLines.rotation.y=brainRotation.y;brainLines.rotation.x=brainRotation.x}brainCamera.position.z=95/brainZoom;brainRenderer.render(brainScene,brainCamera)};
- animate();
+ canvas.addEventListener('wheel',e=>{e.preventDefault();brainZoomTarget=Math.max(.55,Math.min(3.8,brainZoomTarget*Math.exp(-e.deltaY*.0012)))},{passive:false});
+ let previous=0;
+ const animate=now=>{brainFrame=requestAnimationFrame(animate);const dt=previous?Math.min(.05,(now-previous)/1000):0;previous=now;
+  if(!brainDrag)brainRotation.y+=dt*.075;
+  brainZoom+=(brainZoomTarget-brainZoom)*.12;
+  if(brainPoints){brainPoints.rotation.y=brainRotation.y;brainPoints.rotation.x=brainRotation.x;brainLines.rotation.y=brainRotation.y;brainLines.rotation.x=brainRotation.x;brainLabels.forEach(label=>{label.rotation.y=brainRotation.y;label.rotation.x=brainRotation.x})}
+  brainCamera.position.z=100/brainZoom;brainRenderer.render(brainScene,brainCamera);
+ };animate(0);
 }
 function brainSelectAt(e){
- if(!brainPoints||!brainNodes.length)return;
+ if(!brainSphereMeshes.length||!brainNodes.length)return;
  const rect=$('brain-canvas').getBoundingClientRect();brainPointer.x=((e.clientX-rect.left)/rect.width)*2-1;brainPointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
- brainRaycaster.setFromCamera(brainPointer,brainCamera);const hits=brainRaycaster.intersectObject(brainPoints);if(!hits.length)return;
- const node=brainNodes[hits[0].index];$('brain-detail-name').textContent=node.name;$('brain-detail-path').textContent=node.path+(node.isDirectory?'':(' · '+brainFormatSize(node.size)+' · '+new Date(node.modified).toLocaleString()));$('brain-detail-kind').textContent=node.isDirectory?'FOLDER':'FILE';
+ brainRaycaster.setFromCamera(brainPointer,brainCamera);const hits=brainRaycaster.intersectObjects(brainSphereMeshes,false);if(!hits.length)return;
+ const node=brainNodes[hits[0].object.userData.nodeIndex];brainShowNode(node);
+}
+async function brainShowNode(node){
+ $('brain-detail-name').textContent=node.name;
+ $('brain-detail-path').textContent='Loading file details…';
+ $('brain-detail-kind').textContent=node.isDirectory?'FOLDER':'FILE';
+ if(node.isDirectory){const childCount=brainNodes.filter(n=>n.parent===node).length;$('brain-detail-path').textContent='Folder · '+childCount+' directly contained items\n'+node.path;return}
+ const size=brainFormatSize(node.size),modified=node.modified?new Date(node.modified).toLocaleString():'Unknown';
+ const ext=(node.name.includes('.')?node.name.split('.').pop():'').toLowerCase();
+ const typeMap={pdf:'PDF document',doc:'Word document',docx:'Word document',txt:'Text file',md:'Markdown document',js:'JavaScript source',ts:'TypeScript source',html:'HTML page',css:'Stylesheet',json:'JSON data',csv:'CSV spreadsheet',xlsx:'Excel spreadsheet',png:'PNG image',jpg:'JPEG image',jpeg:'JPEG image',webp:'WebP image',mp4:'Video file',mp3:'Audio file',zip:'Compressed archive',lua:'Lua source'};
+ let summary=(typeMap[ext]||((ext?ext.toUpperCase()+' file':'File')))+' · '+size+'\nLast modified: '+modified+'\nLocation: '+node.path;
+ if(node.handle&&/^(txt|md|js|ts|html|css|json|csv|lua|xml|py|java|c|cpp|log|ini|ya?ml)$/i.test(ext)){
+  try{
+   const file=await node.handle.getFile(),text=await file.slice(0,12000).text(),preview=text.replace(/\s+/g,' ').trim().slice(0,900);
+   if(preview){
+    if(localAiEngine&&!localAiBusy){
+     try{localAiBusy=true;const result=await localAiEngine.chat.completions.create({messages:[{role:'system',content:'Summarize this local file in 2-3 short sentences. Explain its purpose and notable contents. Do not guess beyond the supplied text.'},{role:'user',content:'Filename: '+node.name+'\nFile excerpt:\n'+text.slice(0,9000)}],temperature:.2,max_tokens:180});summary+='\n\nQUICK SUMMARY\n'+(result.choices?.[0]?.message?.content?.trim()||preview.slice(0,260))}catch{summary+='\n\nFILE PREVIEW\n'+preview}else{summary+='\n\nFILE PREVIEW\n'+preview}
+    }else summary+='\n\nFile content preview unavailable for this format.';
+  }catch{summary+='\n\nCould not read this file. It may be protected or no longer available.'}
+ }
+ $('brain-detail-path').textContent=summary;
 }
 function brainFormatSize(bytes){if(!Number.isFinite(bytes))return 'SIZE UNKNOWN';if(bytes<1024)return bytes+' B';const units=['KB','MB','GB','TB'];let n=bytes/1024,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++}return n.toFixed(n>=10?1:2)+' '+units[i]}
 function brainBuildGraph(entries){
- const T=brainThree;if(brainPoints){brainScene.remove(brainPoints);brainPoints.geometry.dispose();brainPoints.material.dispose()}if(brainLines){brainScene.remove(brainLines);brainLines.geometry.dispose();brainLines.material.dispose()}
- brainNodes=[];const positions=[],colors=[],linePositions=[],byPath=new Map();
- const root={name:brainRootHandle.name,path:brainRootHandle.name,isDirectory:true,size:0,modified:Date.now(),parent:null,x:0,y:0,z:0};brainNodes.push(root);byPath.set('',root);
+ const T=brainThree;
+ if(brainPoints){brainScene.remove(brainPoints);brainPoints.geometry.dispose();brainPoints.material.dispose();brainPoints=null}
+ if(brainLines){brainScene.remove(brainLines);brainLines.geometry.dispose();brainLines.material.dispose();brainLines=null}
+ brainSphereMeshes.forEach(m=>{brainScene.remove(m);m.geometry.dispose();m.material.dispose()});brainSphereMeshes=[];
+ brainLabels.forEach(m=>{brainScene.remove(m);m.material.map?.dispose();m.material.dispose()});brainLabels=[];
+ brainNodes=[];const positions=[],colors=[],linePositions=[];
+ const root={name:brainRootHandle.name,path:brainRootHandle.name,isDirectory:true,size:0,modified:Date.now(),parent:null,x:0,y:0,z:0};brainNodes.push(root);
  const children=new Map();for(const entry of entries){const parent=entry.parentPath||'';if(!children.has(parent))children.set(parent,[]);children.get(parent).push(entry)}
- const place=(parentPath,parentNode,depth)=>{const list=children.get(parentPath)||[];const dirs=list.filter(x=>x.isDirectory),files=list.filter(x=>!x.isDirectory);const all=[...dirs,...files];all.forEach((entry,index)=>{
-  const angle=(index/Math.max(1,all.length))*Math.PI*2+(depth*.73),radius=depth===0?15:Math.max(9,22-depth*2.2),spread=depth*12;
-  const offset=(index%7-3)*1.8;const node={...entry,parent:parentNode,x:parentNode.x+Math.cos(angle)*radius+offset*.3,y:parentNode.y+Math.sin(angle)*radius+offset*.2,z:parentNode.z+Math.sin(angle*1.7)*spread*.22+Math.cos(angle*2.1)*spread*.14};
-  brainNodes.push(node);byPath.set(entry.path,node);linePositions.push(parentNode.x,parentNode.y,parentNode.z,node.x,node.y,node.z);
-  if(entry.isDirectory)place(entry.path,node,depth+1);
- })};
- place('',root,0);
- brainNodes.forEach(n=>{positions.push(n.x,n.y,n.z);const c=n.isDirectory?new T.Color(0x73dcff):new T.Color(0xa58bff);colors.push(c.r,c.g,c.b)});
+ const place=(parentPath,parentNode,depth)=>{
+  const list=children.get(parentPath)||[],dirs=list.filter(x=>x.isDirectory),files=list.filter(x=>!x.isDirectory),all=[...dirs,...files];
+  all.forEach((entry,index)=>{
+   const angle=(index/Math.max(1,all.length))*Math.PI*2+(depth*.73),radius=depth===0?19:Math.max(10,25-depth*2.1),spread=depth*13,offset=(index%7-3)*2.2;
+   const node={...entry,parent:parentNode,x:parentNode.x+Math.cos(angle)*radius+offset*.3,y:parentNode.y+Math.sin(angle)*radius+offset*.2,z:parentNode.z+Math.sin(angle*1.7)*spread*.22+Math.cos(angle*2.1)*spread*.14};
+   brainNodes.push(node);linePositions.push(parentNode.x,parentNode.y,parentNode.z,node.x,node.y,node.z);
+   if(node.isDirectory)place(node.path,node,depth+1);
+  })
+ };place('',root,0);
+ brainNodes.forEach((n,index)=>{
+  positions.push(n.x,n.y,n.z);const color=n.isDirectory?new T.Color(0x75e7ff):new T.Color(0xb5a0ff);colors.push(color.r,color.g,color.b);
+  const material=new T.MeshStandardMaterial({color:n.isDirectory?0x65dfff:0xa38bff,emissive:n.isDirectory?0x168fc0:0x5939b0,emissiveIntensity:1.5,roughness:.24,metalness:.12});
+  const sphere=new T.Mesh(new T.SphereGeometry(n===root?2.8:n.isDirectory?2.05:1.65,20,16),material);sphere.position.set(n.x,n.y,n.z);sphere.userData.nodeIndex=index;brainScene.add(sphere);brainSphereMeshes.push(sphere);
+  if(index>0){
+   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=512;canvas.height=96;
+   ctx.font='600 34px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=n.isDirectory?'#72e5ff':'#b6a0ff';ctx.shadowBlur=15;ctx.fillStyle='#effaff';
+   let label=n.name;if(label.length>24)label=label.slice(0,21)+'…';ctx.fillText(label,256,48);
+   const texture=new T.CanvasTexture(canvas),sprite=new T.Sprite(new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false,opacity:.92}));sprite.position.set(n.x,n.y+(n.isDirectory?4.2:3.6),n.z);sprite.scale.set(n.isDirectory?12:10,1.9,1);brainScene.add(sprite);brainLabels.push(sprite);
+  }
+ });
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- brainPoints=new T.Points(geo,new T.PointsMaterial({size:2.05,vertexColors:true,transparent:true,opacity:.95,sizeAttenuation:true,depthWrite:false}));brainPoints.frustumCulled=false;brainScene.add(brainPoints);
- const lineGeo=new T.BufferGeometry();lineGeo.setAttribute('position',new T.Float32BufferAttribute(linePositions,3));brainLines=new T.LineSegments(lineGeo,new T.LineBasicMaterial({color:0x3a91b5,transparent:true,opacity:.28}));brainLines.frustumCulled=false;brainScene.add(brainLines);
+ brainPoints=new T.Points(geo,new T.PointsMaterial({size:2.8,vertexColors:true,transparent:true,opacity:.95,sizeAttenuation:true,depthWrite:false}));brainPoints.frustumCulled=false;brainScene.add(brainPoints);
+ const lineGeo=new T.BufferGeometry();lineGeo.setAttribute('position',new T.Float32BufferAttribute(linePositions,3));brainLines=new T.LineSegments(lineGeo,new T.LineBasicMaterial({color:0x55b8dc,transparent:true,opacity:.36}));brainLines.frustumCulled=false;brainScene.add(brainLines);
  $('brain-empty').style.display='none';$('brain-rescan').disabled=false;
  const fileCount=entries.filter(x=>!x.isDirectory).length,folderCount=entries.filter(x=>x.isDirectory).length;
  localBrainStatus(fileCount.toLocaleString()+' FILES · '+folderCount.toLocaleString()+' FOLDERS · '+brainNodes.length.toLocaleString()+' NODES');
  $('brain-root-label').textContent=brainRootHandle.name.toUpperCase();
  $('brain-detail-name').textContent=brainRootHandle.name;$('brain-detail-path').textContent='Root directory · '+fileCount+' files and '+folderCount+' folders';$('brain-detail-kind').textContent='ROOT FOLDER';
-}
-async function brainScan(){
+}(){
  if(!brainRootHandle)return;const button=$('brain-rescan');button.disabled=true;$('brain-pick').disabled=true;localBrainStatus('SCANNING DIRECTORY…');
  const entries=[];let skipped=0;
  async function walk(dir,relative,depth){
   if(depth>30)return;
   for await(const [name,handle] of dir.entries()){
    const path=relative?relative+'/'+name:name;
-   try{if(handle.kind==='directory'){entries.push({name,path,parentPath:relative,isDirectory:true,size:0,modified:Date.now()});await walk(handle,path,depth+1)}
-   else{const file=await handle.getFile();entries.push({name,path,parentPath:relative,isDirectory:false,size:file.size,modified:file.lastModified})}}
+   try{if(handle.kind==='directory'){entries.push({name,path,parentPath:relative,isDirectory:true,size:0,modified:Date.now(),handle});await walk(handle,path,depth+1)}
+   else{const file=await handle.getFile();entries.push({name,path,parentPath:relative,isDirectory:false,size:file.size,modified:file.lastModified,handle})}}
    catch{skipped++}
   }
  }
@@ -381,18 +424,18 @@ async function brainScan(){
 .brain-button.secondary{background:#0b1927;border-color:#83c9e63b;color:#9bc9e0}
 .brain-button:disabled{opacity:.4;cursor:not-allowed}
 .brain-status{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 10px;color:#86a5bb;font-size:8px;letter-spacing:.1em}
-.brain-stage{height:440px;position:relative;overflow:hidden;border:1px solid #7bc9e52b;border-radius:12px;background:radial-gradient(ellipse at center,#102b40 0%,#091725 48%,#06101b 100%)}
-.brain-stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+.brain-stage{height:500px;position:relative;overflow:hidden;border:1px solid #7bc9e52b;border-radius:12px;background:radial-gradient(ellipse at center,#16415b 0%,#091725 53%,#06101b 100%)}
+.brain-stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:none;cursor:grab}.brain-stage canvas:active{cursor:grabbing}
 .brain-overlay{position:absolute;left:16px;top:15px;pointer-events:none;color:#6e9bb7;font-size:8px;letter-spacing:.14em;line-height:1.8;text-shadow:0 1px 8px #06101b}
 .brain-legend{position:absolute;right:16px;top:15px;display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end;pointer-events:none;color:#8ca9bd;font-size:8px;letter-spacing:.08em}
 .brain-legend span{display:flex;align-items:center;gap:5px}.brain-dot{width:7px;height:7px;border-radius:50%;display:inline-block}.brain-dot.folder{background:#74ddff;box-shadow:0 0 9px #74ddff}.brain-dot.file{background:#9b8cff;box-shadow:0 0 9px #9b8cff}
 .brain-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px;pointer-events:none}
 .brain-empty strong{font:700 15px var(--display);letter-spacing:.12em;color:#c8e9fa}
 .brain-empty span{max-width:370px;margin-top:9px;color:#7897ad;font-size:9px;line-height:1.7}
-.brain-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:11px;padding:12px 14px;border:1px solid #7bc9e51c;border-radius:9px;background:#091725;min-height:54px}
+.brain-detail{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin-top:11px;padding:14px 16px;border:1px solid #7bc9e51c;border-radius:9px;background:#091725;min-height:88px}.brain-detail strong{display:block;color:#e6f7ff;font-size:12px;overflow-wrap:anywhere}.brain-detail small{display:block;margin-top:7px;color:#91abc0;font-size:10px;overflow-wrap:anywhere;line-height:1.7;white-space:pre-wrap}.brain-detail .brain-detail-kind{color:#86d9fa;font-size:8px;letter-spacing:.12em;text-align:right}
 .brain-detail strong{display:block;color:#d9efff;font-size:10px;overflow-wrap:anywhere}.brain-detail small{display:block;margin-top:5px;color:#7f9bb0;font-size:8px;overflow-wrap:anywhere;line-height:1.6}
 .brain-detail .brain-detail-kind{color:#86d9fa;font-size:8px;letter-spacing:.12em;text-align:right}
-.brain-note{margin:11px 0 0;color:#627e94;font-size:8px;line-height:1.65}
+.brain-note{margin:11px 0 0;color:#7895aa;font-size:9px;line-height:1.65}.brain-zoom-controls{position:absolute;right:14px;bottom:14px;z-index:3;display:flex;gap:6px}.brain-zoom-controls button{min-width:38px;height:36px;border:1px solid #8ce5ff55;border-radius:7px;background:#081a2bdc;color:#d9f5ff;font-size:17px;cursor:pointer;backdrop-filter:blur(8px)}.brain-zoom-controls button:last-child{font-size:8px;letter-spacing:.1em;padding:0 10px}.brain-zoom-controls button:hover{background:#16415b}
 @media(max-width:650px){.second-brain{padding:15px}.brain-stage{height:360px}.brain-legend{top:auto;bottom:12px;left:12px;right:12px;justify-content:flex-start}.brain-overlay{top:10px;left:12px}.brain-detail{grid-template-columns:1fr}.brain-detail .brain-detail-kind{text-align:left}}
 </style>
 </head>
@@ -436,7 +479,7 @@ async function brainScan(){
   <div class="brain-empty" id="brain-empty"><strong>NO DIRECTORY CONNECTED</strong><span>Select a folder to let B.E.A.U. map its accessible files. File contents are not opened or uploaded.</span></div>
  </div>
  <div class="brain-detail" id="brain-detail"><div><strong id="brain-detail-name">Awaiting a selected node</strong><small id="brain-detail-path">Choose a folder to build your local knowledge map.</small></div><span class="brain-detail-kind" id="brain-detail-kind">NO SELECTION</span></div>
- <p class="brain-note">Privacy: this view reads file and folder names, paths, sizes, and modification dates only. It does not read file contents or upload your directory. Access is limited to the folder you choose, and the permission is controlled by Chrome.</p>
+ <p class="brain-note">Privacy: the map reads names, paths, sizes, and modification dates. When you click a supported text file, B.E.A.U. reads a short excerpt locally in your browser to show a preview or summarize it with your loaded local model. Files are not uploaded. Access is limited to the folder you choose, and the permission is controlled by Chrome.</p>
 </section>
 <section class="dashboard">
 <div class="panel reactor-panel" aria-label="Animated B.E.A.U holographic system core">
