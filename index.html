@@ -239,7 +239,7 @@ async function initSecondBrain(){
  if(!pick||!rescan){console.error('B.E.A.U. Second Brain controls were not found.');return}
  if(!pick.dataset.bound){
   pick.dataset.bound='1';
-  pick.addEventListener('click',connectBrainFolder);
+  pick.addEventListener('click',window.beauConnectFolder);
   rescan.addEventListener('click',brainScan);
  }
  if(brainInitialized)return;
