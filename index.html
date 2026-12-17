@@ -229,7 +229,33 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
 .system-panel{min-height:205px}.system-panel .status-title{font-size:18px;margin:15px 0 12px}.system-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.system-metrics div{padding:9px 8px;background:#091725;border:1px solid #79cfff18;min-width:0}.system-metrics span{display:block;font-size:7px;letter-spacing:.13em;color:#7794aa}.system-metrics strong{display:block;margin-top:6px;font-size:10px;color:#d9efff;overflow-wrap:anywhere}.system-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.system-foot span{font-size:7px;letter-spacing:.1em;color:#6e8ba2}.system-foot button{border:1px solid #7bdfff48;background:#112b40;color:#9ceaff;padding:8px 10px;font-size:8px;font-weight:700;letter-spacing:.1em;cursor:pointer}.system-panel.is-online .status-chip{color:#8de8c6;border-color:#8de8c655}.system-panel.is-offline .status-chip{color:#ffabb1;border-color:#ffabb155}.quick-panel{min-height:185px}.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.quick-actions button{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:7px;padding:12px 9px;border:1px solid #77d9ff25;background:linear-gradient(130deg,#10283a,#0b1928);color:#d8efff;text-align:left;cursor:pointer;transition:.18s}.quick-actions button:hover{transform:translateY(-2px);border-color:#8ceaff88;background:#15354b}.quick-actions button span{font-size:15px;color:#8ce5ff}.quick-actions button b{font-size:8px;letter-spacing:.07em}.quick-actions button i{font-style:normal;color:#80cde9;font-size:12px}.planner-panel{scroll-margin-top:95px}
 @media(max-width:820px){.system-panel,.quick-panel{min-height:unset}.quick-actions button{min-height:47px}}
 @media(max-width:560px){.quick-actions{grid-template-columns:1fr 1fr}.system-metrics{gap:5px}.system-metrics div{padding:8px 6px}.system-metrics strong{font-size:9px}}
-</style></head>
+</style><style>
+/* LOCAL INTELLIGENCE / WEBLLM */
+.local-ai-panel{margin:0 0 18px;padding:24px;background:radial-gradient(ellipse at 90% 0%,#1b64802a,transparent 42%),linear-gradient(145deg,#101e2ddd,#0a1420f2)}
+.local-ai-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.local-ai-head h2{font:700 clamp(22px,3vw,29px)/1.15 var(--display);letter-spacing:-.055em;margin:9px 0 5px}
+.local-ai-head p{font-size:10px;line-height:1.6;color:#8ba2b8;margin:0}
+.local-ai-chip{border:1px solid #78dfbd44;border-radius:20px;padding:6px 10px;color:#8de4c4;font-size:8px;letter-spacing:.13em;white-space:nowrap}
+.local-ai-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:18px 0 12px}
+.local-ai-select{min-width:220px;max-width:100%;padding:11px 12px;border:1px solid #83c9e63b;border-radius:8px;background:#0b1927;color:#d9efff;font-size:10px}
+.local-ai-button{padding:11px 15px;border:1px solid #8ce5ff65;border-radius:8px;background:linear-gradient(100deg,#174e70,#246f96);color:#eafaff;font-size:9px;font-weight:700;letter-spacing:.1em;cursor:pointer}
+.local-ai-button:disabled{opacity:.45;cursor:not-allowed}
+.local-ai-progress{height:4px;background:#20364a;border-radius:8px;overflow:hidden;margin:10px 0 7px}
+.local-ai-progress i{display:block;width:0;height:100%;background:linear-gradient(90deg,#55b9ef,#8de8d0);box-shadow:0 0 12px #67d7ef;transition:width .2s}
+.local-ai-status{min-height:16px;color:#82a1b9;font-size:8px;letter-spacing:.08em}
+.local-ai-log{display:flex;flex-direction:column;gap:10px;max-height:340px;overflow:auto;padding:14px;margin-top:12px;border:1px solid #8bc9f01b;border-radius:10px;background:#07121e}
+.local-ai-message{max-width:88%;padding:11px 13px;border:1px solid #7bc9e522;border-radius:10px;color:#d9eaf7;font-size:11px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.local-ai-message.user{align-self:flex-end;background:#15344a;border-color:#6dc9f044}
+.local-ai-message.assistant{align-self:flex-start;background:#102231}
+.local-ai-message.system{align-self:center;max-width:100%;background:transparent;border:0;color:#7896ac;font-size:9px;text-align:center}
+.local-ai-compose{display:flex;gap:9px;align-items:stretch;margin-top:11px}
+.local-ai-compose textarea{flex:1;min-width:0;min-height:48px;max-height:130px;resize:vertical;padding:12px;border:1px solid #83c9e63b;border-radius:8px;background:#0b1927;color:#eaf5ff;font:11px/1.5 var(--body);outline:none}
+.local-ai-compose textarea:focus{border-color:#78d9ff9c;box-shadow:0 0 0 3px #4aa7dc16}
+.local-ai-compose textarea::placeholder{color:#60788e}
+.local-ai-foot{margin:10px 0 0;color:#627e94;font-size:8px;line-height:1.6}
+@media(max-width:560px){.local-ai-panel{padding:17px}.local-ai-compose{flex-direction:column}.local-ai-compose .local-ai-button{min-height:43px}.local-ai-message{max-width:96%}}
+</style>
+</head>
 <body>
 <main id="auth" class="auth">
 <section class="auth-brand"><a class="wordmark" href="#"><span class="mark"><i></i><i></i><i></i></span>B.E.A.U<span class="accent">.</span></a><div class="auth-copy"><span class="eyebrow"><i></i>BEHAVIORAL & EXECUTIVE ASSISTANCE UTILITY</span><h1>Your world.<br><span>In clear view.</span></h1><p>A personal command interface designed to bring your digital world into focus. Quietly capable. Always yours.</p></div><div class="auth-note">◉ &nbsp;A smarter interface for what comes next.</div></section>
@@ -239,6 +265,25 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
 <main id="workspace" class="workspace hidden">
 <header class="topbar"><a class="wordmark" href="#"><span class="mark"><i></i><i></i><i></i></span>B.E.A.U<span class="accent">.</span></a><span class="top-meta"><i class="status-dot"></i>DASHBOARD VIEW&nbsp; / &nbsp;PERSONAL</span><button class="account" id="profile-trigger" type="button" aria-haspopup="dialog" aria-expanded="false"><span class="account-name" id="account-name">Your space</span><span class="avatar" id="avatar">B</span><span class="chevron">⌄</span></button><section class="profile-panel hidden" id="profile-panel" role="dialog" aria-label="Account details"><div class="profile-head"><div class="profile-avatar" id="profile-avatar">B</div><div><strong id="profile-name">Your space</strong><small id="profile-email">your@email.com</small></div></div><div class="profile-state"><i class="status-dot"></i> ACCOUNT SESSION ACTIVE</div><button class="signout" id="sign-out" type="button">Sign out ↗</button></section></header>
 <div class="main"><section class="hero"><div><div class="eyebrow"><i></i>PERSONAL COMMAND CENTER</div><h1 id="greeting">Welcome back<span class="accent">.</span></h1><p>A visual overview of your B.E.A.U. workspace.</p></div><div class="date"><span id="date-day">MONDAY, JANUARY 01</span><strong id="date-clock">00:00:00</strong><span id="date-zone">LOCAL SYSTEM TIME</span></div></section>
+<section class="panel local-ai-panel" aria-labelledby="local-ai-title">
+ <div class="local-ai-head">
+  <div><div class="panel-label">B.E.A.U. / ON-DEVICE INTELLIGENCE</div><h2 id="local-ai-title">LOCAL INTELLIGENCE<span class="accent">.</span></h2><p>Your browser runs the model directly. Prompts and replies stay on this device during local inference.</p></div>
+  <span class="local-ai-chip" id="local-ai-chip">● NO MODEL LOADED</span>
+ </div>
+ <div class="local-ai-controls">
+  <select class="local-ai-select" id="local-ai-model" aria-label="Local AI model"><option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen 2.5 · 0.5B · Low-memory model</option></select>
+  <button class="local-ai-button" id="local-ai-load" type="button">DOWNLOAD & LOAD MODEL ↗</button>
+  <button class="local-ai-button" id="local-ai-clear" type="button">CLEAR CHAT</button>
+ </div>
+ <div class="local-ai-progress" aria-label="Model download progress"><i id="local-ai-progress"></i></div>
+ <div class="local-ai-status" id="local-ai-status" role="status" aria-live="polite">Checking browser GPU support…</div>
+ <div class="local-ai-log" id="local-ai-log" aria-live="polite"><div class="local-ai-message system">LOCAL CHAT IS READY TO SET UP. LOAD THE MODEL TO BEGIN.</div></div>
+ <form class="local-ai-compose" id="local-ai-form">
+  <textarea id="local-ai-input" rows="2" placeholder="Talk to local B.E.A.U.…" aria-label="Message local B.E.A.U." disabled></textarea>
+  <button class="local-ai-button" id="local-ai-send" type="submit" disabled>SEND ↗</button>
+ </form>
+ <p class="local-ai-foot">First setup downloads the model and may take several minutes. The model is cached by your browser for later sessions. WebGPU and sufficient device memory are required. This local chat does not use the BEAU AI API; existing account, notes, news, and other connected dashboard services still use their current backends.</p>
+</section>
 <section class="dashboard">
 <div class="panel reactor-panel" aria-label="Animated B.E.A.U holographic system core">
 <div class="panel-label" style="position:absolute;top:25px;left:28px;z-index:1">B.E.A.U. / SYSTEM CORE</div>
@@ -520,6 +565,53 @@ $('vision-auto').onchange=()=>{
 };
 visionModal.addEventListener('click',e=>{if(e.target===visionModal)closeVision()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!visionModal.classList.contains('hidden')){e.preventDefault();closeVision()}});
+
+
+/* LOCAL INTELLIGENCE / WEBLLM */
+let localAiEngine=null,localAiModule=null,localAiBusy=false;
+const LOCAL_AI_HISTORY_KEY='beau-local-ai-history-v1';
+const LOCAL_AI_SYSTEM={role:'system',content:'You are B.E.A.U. (Behavioral & Executive Assistance Utility), a helpful personal AI assistant. Be clear, capable, practical, and concise. You are running locally in the user’s browser. Do not claim to access files, websites, or device controls unless the user has explicitly connected a supported tool.'};
+let localAiHistory=[];
+try{const stored=JSON.parse(localStorage.getItem(LOCAL_AI_HISTORY_KEY)||'[]');if(Array.isArray(stored))localAiHistory=stored.filter(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string').slice(-30)}catch{localStorage.removeItem(LOCAL_AI_HISTORY_KEY)}
+function localAiSetStatus(message){const el=$('local-ai-status');if(el)el.textContent=message}
+function localAiRender(){const root=$('local-ai-log');if(!root)return;root.replaceChildren();if(!localAiHistory.length){const empty=document.createElement('div');empty.className='local-ai-message system';empty.textContent='LOCAL CHAT IS READY. LOAD THE MODEL TO BEGIN.';root.append(empty);return}localAiHistory.forEach(m=>{const bubble=document.createElement('div');bubble.className='local-ai-message '+m.role;bubble.textContent=m.content;root.append(bubble)});root.scrollTop=root.scrollHeight}
+function localAiSave(){try{localStorage.setItem(LOCAL_AI_HISTORY_KEY,JSON.stringify(localAiHistory.slice(-30)))}catch{localAiSetStatus('Browser storage is full; this conversation may not persist.')}}
+function localAiUpdateReady(ready){$('local-ai-input').disabled=!ready;$('local-ai-send').disabled=!ready;$('local-ai-chip').textContent=ready?'● LOCAL MODEL READY':'● NO MODEL LOADED';$('local-ai-chip').style.color=ready?'#8de4c4':'#d9bd83'}
+function localAiCheckGpu(){if(!navigator.gpu){localAiSetStatus('WebGPU is unavailable in this Chrome session. Check Chrome updates, hardware acceleration, and school browser policies.');$('local-ai-load').disabled=true;return false}localAiSetStatus('WebGPU detected. Load the small Qwen model to begin.');return true}
+$('local-ai-load').onclick=async()=>{
+ if(localAiBusy||localAiEngine)return;
+ if(!localAiCheckGpu())return;
+ localAiBusy=true;$('local-ai-load').disabled=true;$('local-ai-model').disabled=true;$('local-ai-progress').style.width='0%';localAiSetStatus('Loading WebLLM runtime…');
+ try{
+  if(!localAiModule)localAiModule=await import('https://esm.run/@mlc-ai/web-llm');
+  const modelId=$('local-ai-model').value;
+  localAiSetStatus('Downloading model files and preparing the local GPU runtime…');
+  localAiEngine=await localAiModule.CreateMLCEngine(modelId,{initProgressCallback:report=>{
+   const pct=Math.max(0,Math.min(100,Math.round((report.progress||0)*100)));
+   $('local-ai-progress').style.width=pct+'%';
+   localAiSetStatus((report.text||'Preparing local model…')+' '+pct+'%');
+  }});
+  try{await navigator.storage?.persist?.()}catch{}
+  localAiUpdateReady(true);$('local-ai-progress').style.width='100%';localAiSetStatus('Model loaded. Local inference is ready; no AI API is being used for this chat.');toast('B.E.A.U. local intelligence is online.');
+ }catch(error){
+  localAiEngine=null;localAiUpdateReady(false);$('local-ai-load').disabled=false;$('local-ai-model').disabled=false;
+  localAiSetStatus('Could not load the model: '+(error.message||String(error))+' — check WebGPU and whether the model host is accessible.');
+ }finally{localAiBusy=false}
+};
+$('local-ai-form').onsubmit=async e=>{
+ e.preventDefault();const field=$('local-ai-input'),prompt=field.value.trim();if(!prompt||!localAiEngine||localAiBusy)return;
+ localAiBusy=true;$('local-ai-send').disabled=true;$('local-ai-input').disabled=true;
+ localAiHistory.push({role:'user',content:prompt});localAiRender();field.value='';
+ const pending=document.createElement('div');pending.className='local-ai-message system';pending.textContent='B.E.A.U. IS THINKING LOCALLY…';$('local-ai-log').append(pending);$('local-ai-log').scrollTop=$('local-ai-log').scrollHeight;
+ try{
+  const result=await localAiEngine.chat.completions.create({messages:[LOCAL_AI_SYSTEM,...localAiHistory.slice(-20)],temperature:0.7,max_tokens:600});
+  const reply=result.choices?.[0]?.message?.content?.trim()||'I could not generate a response. Try again.';
+  localAiHistory.push({role:'assistant',content:reply});localAiHistory=localAiHistory.slice(-30);localAiSave();localAiRender();localAiSetStatus('LOCAL INFERENCE COMPLETE · '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
+ }catch(error){localAiHistory.pop();localAiRender();localAiSetStatus('Local generation failed: '+(error.message||String(error)))}
+ finally{localAiBusy=false;$('local-ai-send').disabled=false;$('local-ai-input').disabled=false;field.focus()}
+};
+$('local-ai-clear').onclick=()=>{if(localAiBusy)return;localAiHistory=[];localStorage.removeItem(LOCAL_AI_HISTORY_KEY);localAiRender();localAiSetStatus(localAiEngine?'Chat cleared. The local model is still loaded.':'Chat cleared. Load the model to begin.')};
+localAiRender();localAiCheckGpu();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(error=>console.error('Service worker registration failed.',error));
 async function restoreSession(){if(!cloudToken)return;try{const data=await api('/auth/me');setUser(data.user);showWorkspace()}catch{localStorage.removeItem('beau-cloud-token');cloudToken='';showAuth()}}
