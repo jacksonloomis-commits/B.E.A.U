@@ -576,10 +576,10 @@ async function brainScan(){
  <div class="local-ai-status" id="local-ai-status" role="status" aria-live="polite">Checking browser GPU support…</div>
  <div class="local-ai-log" id="local-ai-log" aria-live="polite"><div class="local-ai-message system">LOCAL CHAT IS READY TO SET UP. LOAD THE MODEL TO BEGIN.</div></div>
  <form class="local-ai-compose" id="local-ai-form">
-  <textarea id="local-ai-input" rows="2" placeholder="Talk to local B.E.A.U.…" aria-label="Message local B.E.A.U." disabled></textarea>
+  <textarea id="local-ai-input" rows="2" placeholder="Ask B.E.A.U. about your files, or give it an edit command…" aria-label="Message local B.E.A.U." disabled></textarea>
   <button class="local-ai-button" id="local-ai-send" type="submit" disabled>SEND ↗</button>
  </form>
- <p class="local-ai-foot">First setup downloads the model and may take several minutes. The model is cached by your browser for later sessions. WebGPU and sufficient device memory are required. This local chat does not use the BEAU AI API; existing account, notes, news, and other connected dashboard services still use their current backends.</p>
+ <p class="local-ai-foot">First setup downloads the model and may take several minutes. The model is cached by your browser for later sessions. WebGPU and sufficient device memory are required. This local chat does not use the BEAU AI API; existing account, notes, news, and other connected dashboard services still use their current backends. Chat messages clear on refresh. After connecting a folder, ask questions normally; for edits, use commands like <code>replace "old text" with "new text" in "notes.txt"</code>, <code>append "text" to "notes.txt"</code>, or <code>write "complete contents" to "notes.txt"</code>.</p>
 </section>
 <section class="second-brain" aria-labelledby="brain-title">
  <div class="second-brain-head">
