@@ -229,13 +229,40 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
 .system-panel{min-height:205px}.system-panel .status-title{font-size:18px;margin:15px 0 12px}.system-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.system-metrics div{padding:9px 8px;background:#091725;border:1px solid #79cfff18;min-width:0}.system-metrics span{display:block;font-size:7px;letter-spacing:.13em;color:#7794aa}.system-metrics strong{display:block;margin-top:6px;font-size:10px;color:#d9efff;overflow-wrap:anywhere}.system-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}.system-foot span{font-size:7px;letter-spacing:.1em;color:#6e8ba2}.system-foot button{border:1px solid #7bdfff48;background:#112b40;color:#9ceaff;padding:8px 10px;font-size:8px;font-weight:700;letter-spacing:.1em;cursor:pointer}.system-panel.is-online .status-chip{color:#8de8c6;border-color:#8de8c655}.system-panel.is-offline .status-chip{color:#ffabb1;border-color:#ffabb155}.quick-panel{min-height:185px}.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.quick-actions button{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:7px;padding:12px 9px;border:1px solid #77d9ff25;background:linear-gradient(130deg,#10283a,#0b1928);color:#d8efff;text-align:left;cursor:pointer;transition:.18s}.quick-actions button:hover{transform:translateY(-2px);border-color:#8ceaff88;background:#15354b}.quick-actions button span{font-size:15px;color:#8ce5ff}.quick-actions button b{font-size:8px;letter-spacing:.07em}.quick-actions button i{font-style:normal;color:#80cde9;font-size:12px}.planner-panel{scroll-margin-top:95px}
 @media(max-width:820px){.system-panel,.quick-panel{min-height:unset}.quick-actions button{min-height:47px}}
 @media(max-width:560px){.quick-actions{grid-template-columns:1fr 1fr}.system-metrics{gap:5px}.system-metrics div{padding:8px 6px}.system-metrics strong{font-size:9px}}
-</style><style>
+</style><script>
 
 /* SECOND BRAIN / LOCAL FILESYSTEM MAP */
 let brainRootHandle=null,brainThree=null,brainRenderer=null,brainScene=null,brainCamera=null,brainPoints=null,brainLines=null,brainRaycaster=null,brainPointer=null,brainNodes=[],brainFrame=0,brainResizeObserver=null,brainDrag=null,brainRotation={x:.15,y:0},brainZoom=1;
+let brainInitialized=false;
 async function initSecondBrain(){
- if(!('showDirectoryPicker'in window)){ $('brain-status')?.replaceChildren();localBrainStatus('This browser does not support folder access. Try an updated Chrome desktop browser.');$('brain-pick').disabled=true;return}
- try{brainThree=await import('https://esm.run/three');brainSetupScene();localBrainStatus('3D ENGINE READY · CONNECT A FOLDER TO BEGIN')}catch(e){localBrainStatus('Could not load the 3D renderer. Check whether the network allows the Three.js module.')}
+ if(brainInitialized)return;
+ brainInitialized=true;
+ const pick=$('brain-pick'),rescan=$('brain-rescan');
+ pick.onclick=async()=>{
+  if(!window.isSecureContext||typeof window.showDirectoryPicker!=='function'){localBrainStatus('FOLDER PICKER UNAVAILABLE · OPEN B.E.A.U. IN UPDATED CHROME OVER HTTPS');return}
+  pick.disabled=true;localBrainStatus('OPENING FOLDER SELECTOR…');
+  try{
+   const handle=await window.showDirectoryPicker({id:'beau-second-brain',mode:'read'});
+   brainRootHandle=handle;
+   const permission=await handle.queryPermission({mode:'read'});
+   if(permission!=='granted'){
+    const granted=await handle.requestPermission({mode:'read'});
+    if(granted!=='granted')throw new Error('Chrome did not grant read access to that folder.');
+   }
+   await brainScan();
+  }catch(error){
+   if(error.name==='AbortError')localBrainStatus('FOLDER SELECTION CANCELLED · NO CHANGES MADE');
+   else localBrainStatus('FOLDER ACCESS FAILED · '+(error.message||String(error)));
+  }finally{pick.disabled=false}
+ };
+ rescan.onclick=brainScan;
+ if(!window.isSecureContext||typeof window.showDirectoryPicker!=='function'){
+  localBrainStatus('FOLDER PICKER UNAVAILABLE · USE UPDATED CHROME OVER HTTPS');
+ }else{
+  localBrainStatus('LOADING 3D ENGINE…');
+ }
+ try{brainThree=await import('https://esm.run/three');brainSetupScene();if(window.isSecureContext&&typeof window.showDirectoryPicker==='function')localBrainStatus('3D ENGINE READY · CONNECT A FOLDER TO BEGIN')}
+ catch(e){localBrainStatus('3D ENGINE FAILED TO LOAD · CHECK NETWORK ACCESS TO THE THREE.JS MODULE')}
 }
 function localBrainStatus(message){$('brain-count').textContent=message}
 function brainSetupScene(){
@@ -304,9 +331,7 @@ async function brainScan(){
  catch(error){localBrainStatus('SCAN FAILED · '+(error.message||String(error)))}
  finally{button.disabled=false;$('brain-pick').disabled=false}
 }
-$('brain-pick').onclick=async()=>{try{brainRootHandle=await window.showDirectoryPicker({mode:'read'});const permission=await brainRootHandle.queryPermission({mode:'read'});if(permission!=='granted'){const granted=await brainRootHandle.requestPermission({mode:'read'});if(granted!=='granted')throw new Error('Folder read permission was not granted.')}await brainScan()}catch(error){if(error.name!=='AbortError')localBrainStatus('FOLDER ACCESS FAILED · '+(error.message||String(error)))}};
-$('brain-rescan').onclick=brainScan;
-
+</script><style>
 /* LOCAL INTELLIGENCE / WEBLLM */
 .local-ai-panel{margin:0 0 18px;padding:24px;background:radial-gradient(ellipse at 90% 0%,#1b64802a,transparent 42%),linear-gradient(145deg,#101e2ddd,#0a1420f2)}
 .local-ai-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
@@ -334,7 +359,10 @@ $('brain-rescan').onclick=brainScan;
 </style>
 <style>
 /* CLEAN COMMAND DECK + 3D SECOND BRAIN */
-.workspace .reactor-panel,.workspace .side-stack,.workspace .command-grid,.workspace .planner-panel{display:none!important}
+.workspace .side-stack,.workspace .command-grid,.workspace .planner-panel{display:none!important}
+.workspace .dashboard{grid-template-columns:minmax(0,1fr)}
+.workspace .reactor-panel{display:grid!important;min-height:520px}
+.workspace .reactor{width:min(440px,76vw)}
 .workspace .hero{margin-bottom:18px}
 .workspace .hero>div:first-child p{max-width:420px}
 .workspace .main{max-width:1440px}
