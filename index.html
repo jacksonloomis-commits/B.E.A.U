@@ -437,6 +437,12 @@ async function brainReadAccessNode(node){
   if(included)out+='\n\nRead '+included+' text file(s). Archive and other binary files are listed by name and size.';
   return out.slice(0,16000);
  }
+ const file=await node.handle.getFile(),ext=(node.name.split('.').pop()||'').toLowerCase();
+ let out='ACCESSING FILE: '+node.path+'\\nSIZE: '+brainFormatSize(file.size)+'\\nLAST MODIFIED: '+new Date(file.lastModified).toLocaleString();
+ if(BRAIN_TEXT_EXT.test(ext)){if(file.size>2*1024*1024)throw new Error('This text file is over 2 MB.');out+='\\n\\nFILE CONTENT:\\n'+(await file.slice(0,14000).text());}
+ else out+='\\n\\nThis is a binary file. I can identify it, but its contents need a compatible viewer.';
+ return out.slice(0,15000);
+}
 async function brainApplyTextEdit(node,operation){
  if(!brainRootHandle||!node||node.isDirectory)throw new Error('Select a file in the connected folder first.');
  const permissions=await Promise.all([brainRootHandle.requestPermission({mode:'readwrite'}),node.handle.requestPermission({mode:'readwrite'})]);
