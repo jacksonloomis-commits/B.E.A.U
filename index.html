@@ -374,7 +374,7 @@ function brainBuildGraph(entries){
  localBrainStatus(fileCount.toLocaleString()+' FILES · '+folderCount.toLocaleString()+' FOLDERS · '+brainNodes.length.toLocaleString()+' NODES');
  $('brain-root-label').textContent=brainRootHandle.name.toUpperCase();
  $('brain-detail-name').textContent=brainRootHandle.name;$('brain-detail-path').textContent='Root directory · '+fileCount+' files and '+folderCount+' folders';$('brain-detail-kind').textContent='ROOT FOLDER';
-}(){
+async function brainScan(){
  if(!brainRootHandle)return;const button=$('brain-rescan');button.disabled=true;$('brain-pick').disabled=true;localBrainStatus('SCANNING DIRECTORY…');
  const entries=[];let skipped=0;
  async function walk(dir,relative,depth){
