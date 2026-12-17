@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beau-app-shell-v19';
+const CACHE_NAME = 'beau-app-shell-v20';
 const APP_SHELL = [
   './',
   './index.html',
