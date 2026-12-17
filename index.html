@@ -314,7 +314,7 @@ async function brainShowNode(node){
    const file=await node.handle.getFile(),text=await file.slice(0,12000).text(),preview=text.replace(/\s+/g,' ').trim().slice(0,900);
    if(preview){
     if(localAiEngine&&!localAiBusy){
-     try{localAiBusy=true;const result=await localAiEngine.chat.completions.create({messages:[{role:'system',content:'Summarize this local file in 2-3 short sentences. Explain its purpose and notable contents. Do not guess beyond the supplied text.'},{role:'user',content:'Filename: '+node.name+'\nFile excerpt:\n'+text.slice(0,9000)}],temperature:.2,max_tokens:180});summary+='\n\nQUICK SUMMARY\n'+(result.choices?.[0]?.message?.content?.trim()||preview.slice(0,260))}catch{summary+='\n\nFILE PREVIEW\n'+preview}}else{summary+='\n\nFILE PREVIEW\n'+preview}
+     try{localAiBusy=true;const result=await localAiEngine.chat.completions.create({messages:[{role:'system',content:'Summarize this local file in 2-3 short sentences. Explain its purpose and notable contents. Do not guess beyond the supplied text.'},{role:'user',content:'Filename: '+node.name+'\nFile excerpt:\n'+text.slice(0,9000)}],temperature:.2,max_tokens:180});summary+='\n\nQUICK SUMMARY\n'+(result.choices?.[0]?.message?.content?.trim()||preview.slice(0,260))}catch{summary+='\n\nFILE PREVIEW\n'+preview}finally{localAiBusy=false}}else{summary+='\n\nFILE PREVIEW\n'+preview}
     }else summary+='\n\nFile content preview unavailable for this format.';
   }catch{summary+='\n\nCould not read this file. It may be protected or no longer available.'}
  }
