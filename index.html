@@ -262,10 +262,20 @@ window.beauConnectFolder=async function connectBrainFolder(){
   localBrainStatus('FOLDER PICKER UNAVAILABLE · OPEN THE HTTPS SITE IN UPDATED CHROME');
   return;
  }
- pick.disabled=true;localBrainStatus('OPENING CHROME FOLDER SELECTOR…');
+ // Call the native picker as the very first operation after the click.
+ // Some browsers are strict about transient user activation.
+ let pickerRequest;
  try{
-  // Invoke the native picker immediately inside the user's click gesture.
-  const handle=await window.showDirectoryPicker({id:'beau-second-brain',mode:'read'});
+  pickerRequest=window.showDirectoryPicker({id:'beau-second-brain',mode:'read'});
+ }catch(error){
+  localBrainStatus('FOLDER PICKER BLOCKED · '+(error.message||String(error)));
+  console.error('Native folder picker could not open:',error);
+  return;
+ }
+ pick.disabled=true;
+ localBrainStatus('OPENING CHROME FOLDER SELECTOR…');
+ try{
+  const handle=await pickerRequest;
   brainRootHandle=handle;
   const permission=await handle.queryPermission({mode:'read'});
   if(permission!=='granted'){
