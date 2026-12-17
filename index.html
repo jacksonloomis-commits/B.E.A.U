@@ -235,34 +235,50 @@ body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opaci
 let brainRootHandle=null,brainThree=null,brainRenderer=null,brainScene=null,brainCamera=null,brainPoints=null,brainLines=null,brainRaycaster=null,brainPointer=null,brainNodes=[],brainFrame=0,brainResizeObserver=null,brainDrag=null,brainRotation={x:.15,y:0},brainZoom=1,brainZoomTarget=1,brainSphereMeshes=[],brainLabels=[],brainGroup=null;
 let brainInitialized=false;
 async function initSecondBrain(){
+ const pick=$('brain-pick'),rescan=$('brain-rescan');
+ if(!pick||!rescan){console.error('B.E.A.U. Second Brain controls were not found.');return}
+ if(!pick.dataset.bound){
+  pick.dataset.bound='1';
+  pick.addEventListener('click',connectBrainFolder);
+  rescan.addEventListener('click',brainScan);
+ }
  if(brainInitialized)return;
  brainInitialized=true;
- const pick=$('brain-pick'),rescan=$('brain-rescan');
- pick.onclick=async()=>{
-  if(!window.isSecureContext||typeof window.showDirectoryPicker!=='function'){localBrainStatus('FOLDER PICKER UNAVAILABLE · OPEN B.E.A.U. IN UPDATED CHROME OVER HTTPS');return}
-  pick.disabled=true;localBrainStatus('OPENING FOLDER SELECTOR…');
-  try{
-   const handle=await window.showDirectoryPicker({id:'beau-second-brain',mode:'read'});
-   brainRootHandle=handle;
-   const permission=await handle.queryPermission({mode:'read'});
-   if(permission!=='granted'){
-    const granted=await handle.requestPermission({mode:'read'});
-    if(granted!=='granted')throw new Error('Chrome did not grant read access to that folder.');
-   }
-   await brainScan();
-  }catch(error){
-   if(error.name==='AbortError')localBrainStatus('FOLDER SELECTION CANCELLED · NO CHANGES MADE');
-   else localBrainStatus('FOLDER ACCESS FAILED · '+(error.message||String(error)));
-  }finally{pick.disabled=false}
- };
- rescan.onclick=brainScan;
  if(!window.isSecureContext||typeof window.showDirectoryPicker!=='function'){
-  localBrainStatus('FOLDER PICKER UNAVAILABLE · USE UPDATED CHROME OVER HTTPS');
- }else{
-  localBrainStatus('LOADING 3D ENGINE…');
+  localBrainStatus('FOLDER PICKER NOT SUPPORTED · OPEN THE HTTPS SITE IN CHROME');
+ }else localBrainStatus('LOADING 3D ENGINE…');
+ try{
+  if(!brainThree){brainThree=await import('https://esm.run/three');brainSetupScene()}
+  if(window.isSecureContext&&typeof window.showDirectoryPicker==='function'&&!brainRootHandle)localBrainStatus('3D ENGINE READY · CONNECT A FOLDER TO BEGIN');
+ }catch(e){
+  console.error('Second Brain 3D setup failed:',e);
+  localBrainStatus('3D ENGINE FAILED · '+(e.message||String(e)));
  }
- try{brainThree=await import('https://esm.run/three');brainSetupScene();if(window.isSecureContext&&typeof window.showDirectoryPicker==='function')localBrainStatus('3D ENGINE READY · CONNECT A FOLDER TO BEGIN')}
- catch(e){localBrainStatus('3D ENGINE FAILED TO LOAD · CHECK NETWORK ACCESS TO THE THREE.JS MODULE')}
+}
+async function connectBrainFolder(){
+ const pick=$('brain-pick');
+ if(!pick||pick.disabled)return;
+ if(!window.isSecureContext||typeof window.showDirectoryPicker!=='function'){
+  localBrainStatus('FOLDER PICKER UNAVAILABLE · OPEN THE HTTPS SITE IN UPDATED CHROME');
+  return;
+ }
+ pick.disabled=true;localBrainStatus('OPENING CHROME FOLDER SELECTOR…');
+ try{
+  // Invoke the native picker immediately inside the user's click gesture.
+  const handle=await window.showDirectoryPicker({id:'beau-second-brain',mode:'read'});
+  brainRootHandle=handle;
+  const permission=await handle.queryPermission({mode:'read'});
+  if(permission!=='granted'){
+   const granted=await handle.requestPermission({mode:'read'});
+   if(granted!=='granted')throw new Error('Chrome did not grant read access. Select the folder again and allow access.');
+  }
+  localBrainStatus('FOLDER CONNECTED · SCANNING…');
+  await brainScan();
+ }catch(error){
+  console.error('Second Brain folder connection failed:',error);
+  if(error.name==='AbortError')localBrainStatus('FOLDER SELECTION CANCELLED · NO CHANGES MADE');
+  else localBrainStatus('FOLDER CONNECTION FAILED · '+(error.message||String(error)));
+ }finally{pick.disabled=false}
 }
 function localBrainStatus(message){$('brain-count').textContent=message}
 function brainSetupScene(){
