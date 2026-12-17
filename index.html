@@ -427,7 +427,7 @@ function brainResolveNaturalAccess(prompt){
 async function brainReadAccessNode(node){
  if(!node||!node.handle)throw new Error('That item is no longer available. Rescan the connected folder.');
  if(node.isDirectory){
-  const scoped=node.path===brainRootHandle.name?brainNodes.filter(n=>n!==node):brainNodes.filter(n=>n!==node&&n.path.startsWith(node.path+'/'));
+  const scoped=node.parent===null?brainNodes.filter(n=>n!==node):brainNodes.filter(n=>n!==node&&n.path.startsWith(node.path+'/'));
   const lines=scoped.slice(0,180).map(n=>(n.isDirectory?'[FOLDER] ':'[FILE] ')+n.name+' — '+n.path+' — '+brainFormatSize(n.size||0));
   let out='ACCESSING FOLDER: '+node.path+'\\nCONTENTS ('+scoped.length+' indexed items; showing up to 180):\\n'+(lines.join('\\n')||'(This folder is empty.)');
   let included=0;
