@@ -255,7 +255,7 @@ async function initSecondBrain(){
   localBrainStatus('3D ENGINE FAILED · '+(e.message||String(e)));
  }
 }
-async function connectBrainFolder(){
+window.beauConnectFolder=async function connectBrainFolder(){
  const pick=$('brain-pick');
  if(!pick||pick.disabled)return;
  if(!window.isSecureContext||typeof window.showDirectoryPicker!=='function'){
@@ -279,7 +279,7 @@ async function connectBrainFolder(){
   if(error.name==='AbortError')localBrainStatus('FOLDER SELECTION CANCELLED · NO CHANGES MADE');
   else localBrainStatus('FOLDER CONNECTION FAILED · '+(error.message||String(error)));
  }finally{pick.disabled=false}
-}
+};
 function localBrainStatus(message){$('brain-count').textContent=message}
 function brainSetupScene(){
  const T=brainThree,canvas=$('brain-canvas'),stage=$('brain-stage');
@@ -485,7 +485,7 @@ async function brainScan(){
 <section class="second-brain" aria-labelledby="brain-title">
  <div class="second-brain-head">
   <div><div class="panel-label">B.E.A.U. / LOCAL KNOWLEDGE MAP</div><h2 id="brain-title">SECOND BRAIN<span class="accent">.</span></h2><p>A live 3D map of folders and files you explicitly give B.E.A.U. permission to view. Choose a folder to scan its directory structure.</p></div>
-  <div class="brain-actions"><button class="brain-button" id="brain-pick" type="button">CONNECT FOLDER ↗</button><button class="brain-button secondary" id="brain-rescan" type="button" disabled>RESCAN</button></div>
+  <div class="brain-actions"><button class="brain-button" id="brain-pick" type="button" onclick="window.beauConnectFolder && window.beauConnectFolder()">CONNECT FOLDER ↗</button><button class="brain-button secondary" id="brain-rescan" type="button" disabled>RESCAN</button></div>
  </div>
  <div class="brain-status"><span id="brain-count">NO FOLDER CONNECTED</span><span id="brain-hint">DRAG TO ROTATE · SCROLL TO ZOOM · SELECT A NODE</span></div>
  <div class="brain-stage" id="brain-stage">
