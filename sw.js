@@ -1,4 +1,4 @@
-const CACHE_NAME = 'beau-app-shell-v20';
+const CACHE_NAME = 'beau-app-shell-v21';
 const APP_SHELL = [
   './',
   './index.html',
@@ -17,7 +17,7 @@ async function fetchAndCache(request) {
 }
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {
