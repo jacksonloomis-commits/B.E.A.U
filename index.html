@@ -586,7 +586,43 @@ async function brainScan(){
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const $=id=>document.getElementById(id);let register=false,toastTimer='',installPromptEvent=null,authBusy=false,cloudToken=localStorage.getItem('beau-cloud-token')||'';
+const $=id=>document.getElementById(id);
+window.beauConnectFolder=async function(){
+ const status=document.getElementById('brain-count');
+ const button=document.getElementById('brain-pick');
+ const showStatus=(message)=>{if(status)status.textContent=message};
+ if(!button)return showStatus('ERROR · CONNECT FOLDER BUTTON NOT FOUND');
+ if(!window.isSecureContext)return showStatus('ERROR · THIS PAGE IS NOT IN A SECURE CONTEXT');
+ if(typeof window.showDirectoryPicker!=='function')return showStatus('ERROR · CHROME FOLDER ACCESS API IS UNAVAILABLE');
+ let picker;
+ try{
+  picker=window.showDirectoryPicker({id:'beau-second-brain',mode:'read'});
+ }catch(error){
+  showStatus('PICKER ERROR · '+(error.message||String(error)));
+  console.error('B.E.A.U folder picker invocation failed:',error);
+  return;
+ }
+ button.disabled=true;
+ showStatus('CHROME FOLDER WINDOW REQUESTED…');
+ try{
+  const handle=await picker;
+  if(typeof brainRootHandle!=='undefined')brainRootHandle=handle;
+  const permission=await handle.queryPermission({mode:'read'});
+  if(permission!=='granted'){
+   const granted=await handle.requestPermission({mode:'read'});
+   if(granted!=='granted')throw new Error('Folder read permission was not granted.');
+  }
+  if(typeof brainScan==='function'){
+   showStatus('FOLDER SELECTED · SCANNING…');
+   await brainScan();
+  }else{
+   showStatus('FOLDER SELECTED: '+handle.name+' · RELOAD TO INITIALIZE THE SCANNER');
+  }
+ }catch(error){
+  console.error('B.E.A.U folder selection failed:',error);
+  showStatus(error.name==='AbortError'?'FOLDER SELECTION CANCELLED':'FOLDER ERROR · '+(error.message||String(error)));
+ }finally{button.disabled=false}
+};let register=false,toastTimer='',installPromptEvent=null,authBusy=false,cloudToken=localStorage.getItem('beau-cloud-token')||'';
 const API_BASE='https://beau-api-production-ff4808b0.up.railway.app';
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2800)}
 function mode(value){register=value;$('error').textContent='';$('auth-eyebrow').textContent=value?'GET STARTED':'WELCOME BACK';$('auth-title').textContent=value?'Make yourself at home.':'Good to see you.';$('auth-subtitle').textContent=value?'Create your personal BEAU account.':'Sign in to enter your command dashboard.';$('submit-label').textContent=value?'Create account':'Sign in';$('switch-copy').textContent=value?'Already have an account?':'New to BEAU?';$('switch-mode').textContent=value?'Sign in':'Create an account';$('confirm-wrap').classList.toggle('hidden',!value);$('confirm').required=value;if($('forgot'))$('forgot').style.visibility=value?'hidden':'visible'}
